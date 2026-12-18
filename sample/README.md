@@ -1,5 +1,6 @@
 # AIモデルサンプル
 
+[ドキュメント目次](../guides/README.md)
 
 AIモデル(Transformer)モデルを，PyTorchで学習し，Python及びJavaのDJLライブラリを利用して推計するサンプル。
 各ディレクトリの説明については，次のとおりである。

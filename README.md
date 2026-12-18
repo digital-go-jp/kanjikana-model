@@ -2,6 +2,8 @@
 
 English | [日本語](./README_ja.md)
 
+[Documentation index](./guides/README.md) · [Quickstart](./guides/QUICKSTART.md) (Japanese)
+
 For details about this program and how to use it, see the [Name Matching Support Service website](https://kktg.digital.go.jp/support/index.html).
 
 ## Overview
