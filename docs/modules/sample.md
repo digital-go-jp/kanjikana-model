@@ -132,6 +132,16 @@ java -Xmx4096M -Dlog4j.configurationFile=log4j2.xml \
 - `log4j2.xml` は `sample/` 内にありません（事実）。ログを出す場合は利用者が用意します。
 - `sample/README.md` によれば、DJL が内部で使う PyTorch のバージョンを実行環境に合わせる必要があり、必要に応じて DJL のバージョンを変更します。
 
+### 5.4 単体テスト
+
+モデルファイルを使わずに実行できる単体テスト（`@Tag("nodata")`）が `src/test/java` にあります。対象は `WordIndex`、`Parameters`、`SearchParam`、`SearchResult`、`AbstSearch.toIndex`、`Main` の列挙型と引数解析です。DJL のエンジンやモデルを必要とする推論処理（`GreedySearch` / `BeamSearch` の `run` など）は対象外です。
+
+```bash
+mvn -B -f sample/inference_java/pom.xml test -Dgroups=nodata
+```
+
+- `--target_lang fra` が引数解析で拒否される不具合があり（`Main.java` の `choices` に enum の `Lang.fra` を渡しているため）、対応するテストは `@Disabled` にしています（事実）。
+
 ---
 
 ## 6. 本体との関係と注意

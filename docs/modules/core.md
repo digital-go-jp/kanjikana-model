@@ -36,7 +36,7 @@
 | [pom_lib.xml](../../core/pom_lib.xml) | 古いライブラリ用 pom（artifact `kanjikana_core_lib` 0.1） | 依存の版が古い（log4j 2.23.1 など） |
 | [src/main/java/](../../core/src/main/java/jp/go/digital/kanjikana/core/) | Java ソース（172 ファイル、約 1.6 万行） | [3 章](#3-java-パッケージ構成) |
 | `src/main/resources/` | `foreigner/ja_en.dic` のみコミット済み。`ai/`、`ai_r/`、`dict/` は空ディレクトリ | 辞書・AI モデル・`kanjikana.properties`・`dict_<版>.dat` はビルド時に置く（`.gitignore` 対象） |
-| [src/test/java/](../../core/src/test/java/jp/go/digital/kanjikana/core/) | JUnit 5 のテスト（55 ファイル） | [6 章](#6-テスト) |
+| [src/test/java/](../../core/src/test/java/jp/go/digital/kanjikana/core/) | JUnit 5 のテスト（既存 55 ファイルと `nodata` テスト） | [6 章](#6-テスト) |
 | `lib/`、`target/`、`*.txt`（`input.txt` 以外）、`*.jar` | ビルドした JAR、出力ファイルなど | `.gitignore` 対象 |
 
 ---
@@ -339,7 +339,13 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
   - `utils`（`MojiTest`）、`engine`（`ResourcesTest`、各 `*EngineTest`、`ai`、`dict`）
   - `model.impl` の各モデル
   - `executor`（`OutputMakerTest`、`etc`、`generate`、`match`）
-- 実行コマンドは `cd core && mvn test` です。辞書と AI モデルが `src/main/resources/` にそろっていないと、多くのテストは失敗すると推測します。期待値は辞書の中身に依存します（**未検証**）。
+- 実行コマンドは `cd core && mvn test` です。辞書と AI モデルが `src/main/resources/` にそろっていないと、既存テストの多くは失敗します（実測。JDK 21 で 402 件中 336 件）。期待値は辞書の中身に依存します。
+- 辞書・モデルなしで実行できるテストには `@Tag("nodata")` を付けています（13 クラス、118 件）。対象は文字の正規化（`Moji`）、氏名の分割、確率計算（`Probability`）、`ModelData`、出力 JSON（`Output`、`OutputMaker`）、入力の分割（`Params`）、ストラテジの流れ（スタブのモデルを使用）、CLI の引数、外国人モデルの文字列処理、辞書なしの `DictAsIs` などです。
+  ```bash
+  mvn -B -f core/pom.xml test -Dgroups=nodata
+  ```
+- GitHub Actions（[java-tests.yml](../../.github/workflows/java-tests.yml)）は、core・api・mcp-server・sample の `nodata` テストを実行します。
+- 既存の `OutputMakerTest.keepsGenerationProbabilityInTheZeroToOneScale` は、テスト名（0〜1 の尺度を保つ）と期待値（50）が食い違っており、辞書の有無にかかわらず失敗します（実測）。
 
 ---
 
