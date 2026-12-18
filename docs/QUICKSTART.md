@@ -15,11 +15,13 @@
 
 コマンドはすべてリポジトリルートから実行します。
 
+現行ソースのビルドと、ビルドした JAR の実行には JDK 25（LTS）が必要である。`java -version` と `mvn -version` で、使用している JDK を確認する。
+
 ## 1. コマンドラインで動かす
 
 配布 JAR とリポジトリのサンプル入力を使い、漢字カナ突合を試します。
 
-1. JDK 17 以上と、辞書・学習済みモデルを同梱したコア JAR（`kanjikana_core-2.0o-<ビルド日>-jar-with-dependencies.jar`）を用意します。配布 JAR は[氏名突合支援サービスサポートサイト](https://kktg.digital.go.jp/support/index.html)の「リソース」を参照してください。
+1. JDK 25（LTS）と、辞書・学習済みモデルを同梱したコア JAR（`kanjikana_core-2.0o-<ビルド日>-jar-with-dependencies.jar`）を用意する。配布 JAR は[氏名突合支援サービスサポートサイト](https://kktg.digital.go.jp/support/index.html)の「リソース」を参照。配布済み JAR の最低 Java バージョンは、その JAR のビルド時の指定による。
 2. 次のコマンドを実行します。`JAR` は手元の配布 JAR のパスに置き換えます。結果は新しい一時ディレクトリに書き込まれます。
 
    ```sh
@@ -95,6 +97,7 @@ Streamable HTTP 形式の MCP サーバです。詳細は [mcp-server/README.md]
 
 | 症状 | 原因と対処 |
 |------|-----------|
+| `release version 25 not supported` / `UnsupportedClassVersionError` | ビルドまたは実行に古い Java を使っている。`JAVA_HOME` と `PATH` を確認し、JDK 25 を選ぶ。 |
 | `OutOfMemoryError: Java heap space` | ヒープ不足です。`-Xmx8192M`（[core/run.sh](../core/run.sh) と同じ）以上を指定してください。 |
 | 初回起動が遅い、またはネットワークエラー | DJL がネイティブライブラリを取得しています。オフライン環境では、同じ OS・CPU アーキテクチャで事前に取得したキャッシュを用意してください。 |
 | 出力の先頭行が欠ける | 入力のヘッダ有無に合わせて `--has_header true` または `false` を明示してください。 |

@@ -10,8 +10,8 @@
 
 | モジュール | 技術 | 成果物 |
 |-----------|------|--------|
-| [core](../core) | Java 17、Maven、DJL 0.26.0（PyTorch エンジン）、Jackson、Log4j2、argparse4j、ICU4J | `kanjikana_core-<版>-<日付>-jar-with-dependencies.jar` |
-| [api](../api) | Spring Boot 3.2.2。core の JAR をローカル Maven リポジトリに登録して参照 | `kanjikana_api-<版>-<日付>-jar-with-dependencies.jar`、Docker イメージ |
+| [core](../core) | Java 25（LTS）、Maven、DJL 0.26.0（PyTorch エンジン）、Jackson、Log4j2、argparse4j、ICU4J | `kanjikana_core-<版>-<日付>-jar-with-dependencies.jar` |
+| [api](../api) | Java 25、Spring Boot 3.5.16。core の JAR をローカル Maven リポジトリに登録して参照 | `kanjikana_api-<版>-<日付>-jar-with-dependencies.jar`、Docker イメージ |
 | [mcp-server](../mcp-server) | Spring Boot 4.0.0、Spring AI 2.0.0（MCP Server）。core の JAR を `system` スコープで同梱 | `kanjikana-mcp-server-1.0.0.jar` |
 | [dict](../dict) | Python 3.11、Jupyter | `dict/data/data.<版>/*.json` |
 | [train](../train) | Python 3.11、PyTorch | `train/model/…` の AI モデル（`.pt`、語彙、パラメータ） |
@@ -288,7 +288,7 @@ Git で管理しているのは `foreigner/ja_en.dic` だけです。辞書と A
 | core のビルド | [../core/build.ipynb](../core/build.ipynb)。リソース配置、`pom.xml.template` から `pom.xml` を生成、`mvn clean compile assembly:single`、`DictPoolMain` で `.dat` を作成して再ビルド、`core/lib/` へ移動（[modules/core.md](modules/core.md) の 5 章） |
 | core の実行例 | [../core/execute.ipynb](../core/execute.ipynb)、[../core/run.sh](../core/run.sh) |
 | API のビルド | [../api/build.ipynb](../api/build.ipynb)。core の JAR を `mvn install:install-file` でローカル Maven リポジトリに登録し、`pom.xml.template` から `pom.xml` を生成してビルド |
-| API の起動 | [../api/execute.ipynb](../api/execute.ipynb)。`Dockerfile.template` から `Dockerfile` を生成し、`docker build` と `docker run -p 127.0.0.1:8080:8080` を実行。イメージは Amazon Linux 2023、Amazon Corretto 21、`-Xmx8192M`（[api/README.md](../api/README.md)） |
+| API の起動 | [../api/execute.ipynb](../api/execute.ipynb)。`Dockerfile.template` から `Dockerfile` を生成し、`docker build` と `docker run -p 127.0.0.1:8080:8080` を実行。イメージは Amazon Linux 2023、Amazon Corretto 25、`-Xmx8192M`（[api/README.md](../api/README.md)） |
 | MCP サーバ | [mcp-server/README.md](../mcp-server/README.md)、[modules/mcp.md](modules/mcp.md) |
 | Javadoc | `mvn javadoc:javadoc`（core は [../core/execute.ipynb](../core/execute.ipynb)、api は [../api/build.ipynb](../api/build.ipynb) で実行） |
 | 辞書の更新 | [../dict](../dict) のノートブックを実行し、版のディレクトリへ出力（6.4） |

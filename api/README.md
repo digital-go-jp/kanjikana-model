@@ -9,7 +9,7 @@
 - [execute.ipynb](./execute.ipynb)
 
 ## 起動方法
-Dockerを起動し、[Dockerfile](./Dockerfile)の `COPY` が参照する次の資材を `api/` 配下に用意する。
+コンテナは Amazon Corretto 25 を使用する。ソースから API をビルドする場合は、JDK 25（LTS）と Maven 3 を用意する。Dockerを起動し、[Dockerfile](./Dockerfile)の `COPY` が参照する次の資材を `api/` 配下に用意する。
 
 - `lib/kanjikana_api-2.0o-20260929-jar-with-dependencies.jar`：依存ライブラリを同梱したAPIのJAR。ソースから作成する場合は、先に [coreのビルド手順](../core/README.md#コンパイル)を実施する。次に [build.ipynb](./build.ipynb) の `YMD` を `core/lib/` にあるコアJARのファイル名の日付に合わせ、`api/` を作業ディレクトリとして実行する。Notebookは `target/` とPOMを再生成するため、既存の成果物を保持する場合は別の作業コピーを用いる。別の日付のAPI JARを使用する場合は、Dockerfileの `COPY` を実際のファイル名に合わせる。
 - `.djl.ai/` と `.cache/`：Dockerfileがイメージにコピーするキャッシュ用ディレクトリ。オフライン実行には、コンテナと同じOS・CPUアーキテクチャで取得したDJL・PyTorchのキャッシュを用意する。

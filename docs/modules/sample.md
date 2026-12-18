@@ -102,7 +102,7 @@ python generate.py --test_file=../dataset/test.jsonl \
 
 | パス | 内容 |
 |------|------|
-| `pom.xml` | `jp.go.digital.kanjikana:java_sample:1.0`、Java 17。主な依存は DJL `api` / `pytorch-engine` 0.27.0、Stanford CoreNLP 4.5.8、argparse4j 0.9.0、Jackson 2.17.1、Log4j 2.23.1 です。`maven-assembly-plugin` の `jar-with-dependencies` で `target/java_sample-1.0-jar-with-dependencies.jar` を作ります。 |
+| `pom.xml` | `jp.go.digital.kanjikana:java_sample:1.0`、Java 25（LTS）。主な依存は DJL `api` / `pytorch-engine` 0.27.0、Stanford CoreNLP 4.5.8、argparse4j 0.9.0、Jackson 2.17.1、Log4j 2.23.1 である。`maven-assembly-plugin` の `jar-with-dependencies` で `target/java_sample-1.0-jar-with-dependencies.jar` を作る。 |
 | `src/main/java/jp/go/digital/sample/Main.java` | エントリポイントです。JSONL のテストデータを読み、文ごとに推論して TSV（列 `no`、`search`、`src`、`tgt`、`pred`、`prob`）を出力します。 |
 | `AiModels.java` | `convert.py` が出力した TorchScript の部品モデルを DJL の `Criteria` で読み込みます。語彙ファイルと `params.json` も読み込みます。 |
 | `AbstSearch.java`、`GreedySearch.java`、`BeamSearch.java`、`Search.java`、`SearchParam.java`、`SearchResult.java` | 探索処理です。入力文は Stanford CoreNLP の `tokenize`（`tokenize.language=French`）で分割します。Beam サーチは Python 版と同じ形の長さ正規化（alpha 0.6）を使います。 |
