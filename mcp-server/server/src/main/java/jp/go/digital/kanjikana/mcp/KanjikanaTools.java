@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jp.go.digital.kanjikana.core.Resources;
 import jp.go.digital.kanjikana.core.executor.Output;
 import jp.go.digital.kanjikana.core.executor.OutputMaker;
+import jp.go.digital.kanjikana.core.executor.Response;
 import jp.go.digital.kanjikana.core.executor.generate.Kana2Kanji;
 import jp.go.digital.kanjikana.core.executor.generate.Kanji2Kana;
 import jp.go.digital.kanjikana.core.executor.match.KanjiKanaMatch;
@@ -49,14 +50,16 @@ public class KanjikanaTools {
     public String generateKanaCandidates(
             @McpToolParam(description = "漢字氏名") String kanji,
             @McpToolParam(description = "返す候補数（1-10）。省略時は5", required = false) Integer max) {
-        return serialize(() -> new Kanji2Kana().exec(kanji, maxCandidates(max)));
+        int limit = maxCandidates(max);
+        return serialize(() -> new Kanji2Kana().exec(kanji, limit));
     }
 
     @McpTool(name = "generate_kanji_candidates", description = "カナ氏名から漢字氏名の候補を生成します。", annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false))
     public String generateKanjiCandidates(
             @McpToolParam(description = "カナ氏名") String kana,
             @McpToolParam(description = "返す候補数（1-10）。省略時は5", required = false) Integer max) {
-        return serialize(() -> new Kana2Kanji().exec(kana, maxCandidates(max)));
+        int limit = maxCandidates(max);
+        return serialize(() -> new Kana2Kanji().exec(kana, limit));
     }
 
     @McpTool(name = "get_model_version", description = "コアモデルのバージョンを返します。", annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false))
@@ -66,6 +69,12 @@ public class KanjikanaTools {
 
     private String match(String kanji, String kana, Boolean debug, StrategyFactory strategyFactory) {
         return serialize(() -> {
+            Response validation = KanjiKanaMatch.validateInput(kanji, kana);
+            if (validation != Response.OK) {
+                Output output = new Output();
+                output.response = validation;
+                return output;
+            }
             Output output = new KanjiKanaMatch(strategyFactory.create()).exec(kanji, kana);
             if (!Boolean.TRUE.equals(debug)) {
                 output.result.getAdditionalProperties().remove(OutputMaker.ADDITIONAL_KEY_NOTES);

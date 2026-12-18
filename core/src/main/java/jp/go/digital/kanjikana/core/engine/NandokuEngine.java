@@ -154,7 +154,7 @@ public class NandokuEngine extends AbstEngine{
         }
         @Override
         public String toString(){
-            return "kanji;["+kana_begin_idx+","+kana_end_idx+"],kana;["+kana_begin_idx+","+kana_end_idx+"],yomi;"+yomi.toString();
+            return "kanji;["+kanji_begin_idx+","+kanji_end_idx+"],kana;["+kana_begin_idx+","+kana_end_idx+"],yomi;"+yomi.toString();
         }
         private Yomi getYomi(){
             return yomi;
@@ -363,24 +363,15 @@ public class NandokuEngine extends AbstEngine{
             String kanji_omit=kanji_part.substring(0,i)+kanji_part.substring(i+1,kanji_part.length());
             result = new ArrayList<>();
 
-            int jdx=0;
-            table_omit=new YomiList[kanji_omit.length()][kanji_omit.length()];
-            for(int j=0;j<table.length;j++){
-                if(i==j){
-                    continue;
+            table_omit=initTable(kanji_omit);
+            if(search(table_omit,0,kana_part,0,result,true) && !result.isEmpty()) { // マッチした
+                List<KanjiIdxKana> originalPositions = new ArrayList<>();
+                for (KanjiIdxKana part : result) {
+                    int begin = part.kanji_begin_idx >= i ? part.kanji_begin_idx + 1 : part.kanji_begin_idx;
+                    int end = part.kanji_end_idx > i ? part.kanji_end_idx + 1 : part.kanji_end_idx;
+                    originalPositions.add(new KanjiIdxKana(begin, end, part.yomi, part.kana_begin_idx, part.kana_end_idx));
                 }
-                int kdx=0;
-                for(int k=0;k<table.length;k++) {
-                    if(i==k){
-                        continue;
-                    }
-                    table_omit[jdx][kdx]=table[j][k];
-                    kdx+=1;
-                }
-                jdx+=1;
-            }
-            if(search(table_omit,0,kana_part,0,result,true)) { // マッチした
-                return result;
+                return originalPositions;
             }
         }
         return null;
@@ -398,6 +389,7 @@ public class NandokuEngine extends AbstEngine{
 
         YomiList[][] table=initTable(kanji_part);
         ResultEngineParts res=null ;
+        ResultEngineParts last=null;
         List<KanjiIdxKana> result = search_loop(kanji_part, table,0,kana_part,0);
 
         if(result!=null){ // マッチした
@@ -408,9 +400,10 @@ public class NandokuEngine extends AbstEngine{
                 if(res==null){
                     res=result_engine;
                 }else{
-                    res.setNextResult(result_engine);
-                    result_engine.setPrevResult(res);
+                    last.setNextResult(result_engine);
+                    result_engine.setPrevResult(last);
                 }
+                last = result_engine;
             }
             return res;
 

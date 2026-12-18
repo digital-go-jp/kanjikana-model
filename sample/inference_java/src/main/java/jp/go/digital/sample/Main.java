@@ -182,7 +182,9 @@ public class Main {
         );
         String text;
         while ((text = br.readLine()) != null) {
-            lines.add(jsonParser(text.trim()));
+            if (!text.isBlank()) {
+                lines.add(jsonParser(text.trim()));
+            }
         }
         br.close();
         return lines;
@@ -212,7 +214,7 @@ public class Main {
         parser.addArgument("--max_len").setDefault(100).type(Integer.class);
         parser.addArgument("--search_type").choices(SearchType.beam.getVal(), SearchType.greedy.getVal()).setDefault(SearchType.greedy.getVal());
         parser.addArgument("--source_lang").choices(Lang.eng.getVal(), Lang.fra.getVal()).setDefault(Lang.fra.getVal());
-        parser.addArgument("--target_lang").choices(Lang.eng.getVal(),Lang.fra).setDefault(Lang.eng.getVal());
+        parser.addArgument("--target_lang").choices(Lang.eng.getVal(),Lang.fra.getVal()).setDefault(Lang.eng.getVal());
 
 
         Namespace ns = parser.parseArgs(args);

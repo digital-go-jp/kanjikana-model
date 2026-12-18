@@ -75,6 +75,12 @@ public class SimpleController {
         logger.debug("SimpleController;kanji="+kanji+",kana="+kana);
 
         try {
+            Response validation = KanjiKanaMatch.validateInput(kanji, kana);
+            if (validation != Response.OK) {
+                Output o = new Output();
+                o.response = validation;
+                return o;
+            }
             KanjiKanaMatch match = new KanjiKanaMatch(StrategyBasic.newInstance());
             Output o =  match.exec(kanji, kana);
             if(debug.isEmpty()){

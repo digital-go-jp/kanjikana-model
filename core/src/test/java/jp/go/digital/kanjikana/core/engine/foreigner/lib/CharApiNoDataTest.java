@@ -1,6 +1,5 @@
 package jp.go.digital.kanjikana.core.engine.foreigner.lib;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -83,7 +82,6 @@ class CharApiNoDataTest {
     }
 
     @Test
-    @Disabled("bug: CharApi.Type.Q の値が \"O\" になっており、Aligner が期待する促音タイプ \"Q\"（スコア2000）にならない")
     void sokuonTypeIsQ() {
         assertThat(chars.ja_type_string(split("!")), equalTo("Q"));
     }

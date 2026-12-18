@@ -24,7 +24,6 @@
 
 package jp.go.digital.kanjikana.core.engine.ai;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -159,10 +158,10 @@ class AiSupportNoDataTest {
         assertThrows(Exception.class, () -> new AbstAiEngine().loadModelFromResource("/nodata/not_exist.pt"));
     }
 
-    @Disabled("bug: AbstAiEngine.loadModelFromResource はリソースが存在しないとき getResource()==null のまま getPath() を呼び NullPointerException になる（IOException 'Resource not found' が期待される）")
     @Test
     void loadModelFromMissingResourceThrowsIOException() {
         assertThrows(IOException.class, () -> new AbstAiEngine().loadModelFromResource("/nodata/not_exist.pt"));
+        assertThrows(IOException.class, () -> AbstAiEngine.requireModelResource(AiModels.class, "/nodata/not_exist.pt"));
     }
 
     // ---------------- BeamSearch の純粋ロジック（DJLエンジンを起動しない） ----------------

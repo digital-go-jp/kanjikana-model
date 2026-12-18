@@ -253,8 +253,8 @@ public abstract class Dp {
      * @return
      */
     private int dp_score_table_downcase(String s, String t) {
-        if (table.containsKey(s.toLowerCase() + ":" + t)) {
-            int x = table.get(s.toLowerCase() + ":" + t);
+        if (table.containsKey(s.toLowerCase(java.util.Locale.ROOT) + ":" + t)) {
+            int x = table.get(s.toLowerCase(java.util.Locale.ROOT) + ":" + t);
 
             int cnt = 0;
             for (char ch : new char[]{'A', 'I', 'U', 'E', 'O', 'J', 'W'}) {

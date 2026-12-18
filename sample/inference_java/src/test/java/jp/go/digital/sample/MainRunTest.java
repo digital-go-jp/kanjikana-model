@@ -24,7 +24,6 @@
 package jp.go.digital.sample;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -172,8 +171,6 @@ class MainRunTest {
     }
 
     @Test
-    @Disabled("bug(疑い): Main.fileReaderが空行もJSONとして解析するため，末尾に空行があるJSONLで"
-            + "MismatchedInputException(No content)となり処理全体が失敗する。修正後に有効化する")
     void trailingBlankLineIsIgnored() throws Exception {
         List<String> out = runMain(newMain("fra", "eng", 5, 5), jsonl(line("the cat", "le chat"), ""), "greedy");
         assertEquals(2, out.size());

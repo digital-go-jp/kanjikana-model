@@ -25,7 +25,6 @@ package jp.go.digital.sample;
 
 import net.sourceforge.argparse4j.inf.ArgumentParserException;
 import net.sourceforge.argparse4j.helper.HelpScreenException;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -117,8 +116,6 @@ class MainTest {
     }
 
     @Test
-    @Disabled("Main.mainの--target_langのchoicesにString\"fra\"ではなくLang.fra(enum)が渡されており，"
-            + "\"fra\"が拒否される不具合がある。修正後に有効化する")
     void targetLangFraIsAccepted() {
         List<String> args = new ArrayList<>(List.of(argsWithMissingVocab()));
         args.addAll(List.of("--source_lang", "eng", "--target_lang", "fra"));

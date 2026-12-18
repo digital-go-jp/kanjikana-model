@@ -52,6 +52,8 @@ class ForeignerNoDataTest {
     void stringChecks() {
         assertThat(Foreigner.en_string_check("ＴＡＮＡＫＡ　ＨＡＮＡＫＯ"), is(true));
         assertThat(Foreigner.en_string_check("tanaka"), is(true));
+        assertThat(Foreigner.en_string_check("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), is(true));
+        assertThat(Foreigner.en_string_check("ABC-123"), is(true));
         assertThat(Foreigner.en_string_check("ｔａｎａｋａ"), is(false));
         assertThat(Foreigner.en_string_check("田中"), is(false));
         assertThat(Foreigner.ja_string_check("タナカ　ハナコ"), is(true));
@@ -68,6 +70,21 @@ class ForeignerNoDataTest {
         assertThat(o.getJa_string(), equalTo("タナカ"));
         assertThat(o.getR().doubtful, is(false));
         assertThat(o.getR().out, contains(List.of("タ", "Ta", "ta"), List.of("ナ", "Na", "na"), List.of("カ", "Ka", "ka")));
+    }
+
+    @Test
+    void alphabetMatchingDoesNotDependOnDefaultLocale() throws Exception {
+        java.util.Locale original = java.util.Locale.getDefault();
+        try {
+            java.util.Locale.setDefault(java.util.Locale.ROOT);
+            ForeignerOutput expected = run("ＢＩＬＬＹ", "ビリー");
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("tr-TR"));
+            ForeignerOutput actual = run("ＢＩＬＬＹ", "ビリー");
+            assertThat(actual.getCode(), equalTo(expected.getCode()));
+            assertThat(actual.getEn_string(), equalTo(expected.getEn_string()));
+        } finally {
+            java.util.Locale.setDefault(original);
+        }
     }
 
     @Test

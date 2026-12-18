@@ -38,8 +38,16 @@ public class AbstAiEngine {
      */
     public static final String SEP="<sep>";
 
+    static URL requireModelResource(Class<?> owner, String path) throws IOException {
+        URL u = owner.getResource(path);
+        if (u == null) {
+            throw new IOException("Resource not found: " + path);
+        }
+        return u;
+    }
+
     protected ZooModel<NDList, NDList> loadModelFromResource(String path) throws ModelException, IOException {
-        URL u = getClass().getResource(path);
+        URL u = requireModelResource(getClass(), path);
         String url = u.getPath();
         //logger.debug("url;" + url); // file:/path/to/kanjikana/target/kanjikana-1.0.jar!/ai/encoder.pt
 

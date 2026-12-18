@@ -24,7 +24,6 @@
 package jp.go.digital.sample;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -172,9 +171,6 @@ class BeamSearchTest {
     }
 
     @Test
-    @Disabled("bug: BeamSearch.run(BeamSearch.java:186付近)で次ステップに残す候補数がbeam_widthではなくn_bestで"
-            + "切り詰められるため，n_best<beam_widthのとき実質的にビーム幅がn_bestになり，"
-            + "1ステップ目で確率の低い枝から始まる最良仮説を取りこぼす。修正後に有効化する")
     void beamIsNotCutToNBest() throws Exception {
         // beam_width=2, n_best=1: 正しくは幅2で探索して最良の "cat"(logP=log0.4) を返すべき
         // 現状は1ステップ目で "the" のみが残り "the"(logP=log0.3) を返す
@@ -185,17 +181,6 @@ class BeamSearchTest {
     }
 
     @Test
-    void currentBehaviorWithNBestSmallerThanBeamWidth() throws Exception {
-        // 上記不具合の現状挙動を固定する（修正時はこのテストを削除し，beamIsNotCutToNBestを有効化する）
-        List<SearchResult> res = run(trapTable(), 10, 2, 1, "le chat", new StubModels.Recorder());
-
-        assertEquals(List.of("the"), predicts(res));
-        assertEquals(Math.log(0.6) + Math.log(0.5), res.get(0).getProbability(), TOL);
-    }
-
-    @Test
-    @Disabled("bug(疑い): GreedySearchは出力単語を空白で連結するが，BeamSearchは区切りなしで連結するため，"
-            + "同じモデルでも複数語の出力が \"thecat\" となり探索方式で結果表記が食い違う。仕様確認後に有効化する")
     void multiWordOutputIsSpaceSeparatedLikeGreedy() throws Exception {
         double[][] t = StubModels.emptyTable();
         t[BOS][THE] = 0.9;

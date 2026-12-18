@@ -6,7 +6,6 @@ import jp.go.digital.kanjikana.core.model.ModelData;
 import jp.go.digital.kanjikana.core.model.ModelIF;
 import jp.go.digital.kanjikana.core.model.ModelStatus;
 import jp.go.digital.kanjikana.core.utils.FileWriter;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -86,7 +85,7 @@ class KanjiKanaMatchIoNoDataTest {
 
         List<String> res = Files.readAllLines(out, StandardCharsets.UTF_8);
         assertThat(res, hasSize(4));
-        assertThat(res.get(0), equalTo("id,kanji,kana,start_date,end_date"));
+        assertThat(res.get(0), equalTo("id,kanji,kana,ok,status,notes,start_date,end_date"));
         assertThat(res.get(1), matchesPattern("1,ヤマダ,ヤマダ,true,90,," + DATE + "," + DATE));
         assertThat(res.get(2), matchesPattern("2,ヤマダ,カワダ,false,0,," + DATE + "," + DATE));
         // 入力は Moji.normalize_basic で正規化されてからストラテジに渡る
@@ -126,7 +125,8 @@ class KanjiKanaMatchIoNoDataTest {
         Path out = dir.resolve("out.tsv");
         newRunner(params, lines, "kanji\tkana", out, new EqualsStrategy()).run();
         List<String> res = Files.readAllLines(out, StandardCharsets.UTF_8);
-        assertThat(res.get(1).startsWith("ヤマダ\tヤマダ\ttrue\t90\t,"), is(true));
+        assertThat(res.get(0), equalTo("kanji\tkana\tok\tstatus\tnotes\tstart_date\tend_date"));
+        assertThat(res.get(1), matchesPattern("ヤマダ\tヤマダ\ttrue\t90\t\t" + DATE + "\t" + DATE));
     }
 
     @Test
@@ -134,11 +134,10 @@ class KanjiKanaMatchIoNoDataTest {
         Params params = new Params("h", 0, 1, Params.Separator.CSV, List.of());
         Path out = dir.resolve("out.csv");
         newRunner(params, List.of(), "h", out, new EqualsStrategy()).run();
-        assertThat(Files.readAllLines(out, StandardCharsets.UTF_8), contains("h,start_date,end_date"));
+        assertThat(Files.readAllLines(out, StandardCharsets.UTF_8), contains("h,ok,status,notes,start_date,end_date"));
     }
 
     @Test
-    @Disabled("bug: ヘッダは「入力ヘッダ,start_date,end_date」だがデータ行は判定結果3列(ok,status,notes)が追加されるため列数が一致しない。TSVでも日付列は','区切り")
     void runnerHeaderColumnCountMatchesRows(@TempDir Path dir) throws Exception {
         List<String> lines = List.of("ヤマダ,ヤマダ");
         Params params = new Params("kanji,kana", 0, 1, Params.Separator.CSV, lines);
@@ -146,6 +145,25 @@ class KanjiKanaMatchIoNoDataTest {
         newRunner(params, lines, "kanji,kana", out, new EqualsStrategy()).run();
         List<String> res = Files.readAllLines(out, StandardCharsets.UTF_8);
         assertThat(res.get(0).split(",", -1).length, equalTo(res.get(1).split(",", -1).length));
+    }
+
+    @Test
+    void runnerWithNoHeaderDoesNotWriteNullHeader(@TempDir Path dir) throws Exception {
+        List<String> lines = List.of("ヤマダ,ヤマダ");
+        Params params = new Params(null, 0, 1, Params.Separator.CSV, lines);
+        Path out = dir.resolve("out.csv");
+        newRunner(params, lines, null, out, new EqualsStrategy()).run();
+        List<String> res = Files.readAllLines(out, StandardCharsets.UTF_8);
+        assertThat(res, hasSize(1));
+        assertThat(res.get(0), matchesPattern("ヤマダ,ヤマダ,true,90,," + DATE + "," + DATE));
+    }
+
+    @Test
+    void runnerWithEmptyHeaderlessInputCreatesEmptyFile(@TempDir Path dir) throws Exception {
+        Params params = new Params(null, 0, 1, Params.Separator.CSV, List.of());
+        Path out = dir.resolve("empty.csv");
+        newRunner(params, List.of(), null, out, new EqualsStrategy()).run();
+        assertThat(Files.readAllLines(out, StandardCharsets.UTF_8), hasSize(0));
     }
 
     @Test

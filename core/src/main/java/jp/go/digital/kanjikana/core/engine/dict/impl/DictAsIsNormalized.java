@@ -71,10 +71,14 @@ public class DictAsIsNormalized extends DictAsIs {
 
     @Override
     public List<String> getValue(String key) {
-        if(Moji.isKatakana(key) && Moji.isHiragana(key) && Moji.isAlphabet(key)) {
+        if (key == null) {
+            return new ArrayList<>();
+        }
+        String basic = Moji.normalize_basic(key);
+        if(Moji.isKatakana(basic) || Moji.isHiragana(basic) || Moji.isAlphabet(basic)) {
             return Arrays.asList(key, Moji.normalize(key));
         }
-        return new ArrayList();
+        return new ArrayList<>();
     }
 
     @Override

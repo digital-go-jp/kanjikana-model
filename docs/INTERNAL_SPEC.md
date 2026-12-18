@@ -320,7 +320,6 @@ Git で管理しているのは `foreigner/ja_en.dic` だけです。辞書と A
 | `--has_header` の既定値は `true` のため、ヘッダのない入力で `--has_header false` を省略すると 1 行目のデータが欠落する | `KanjiKanaMatchMain` |
 | `--strategy` の `choices` に `ONLY_AI` がなく、指定できない | `KanjiKanaMatchMain` |
 | `AbstStrategyEnsemble` の `okcnt` はシングルトンのインスタンス変数のため、`--thread_num` が 2 以上だとスレッド間で値が混ざる恐れがある | `AbstStrategyEnsemble` |
-| `DictPoolMain` が保存するキー（`<リソース>_<正規化>`）と `DictPool.load` が探すキー（`<リソース>_<正規化>_<最小頻度>`）の形式が異なり、プールが使われていない可能性がある（未検証） | `DictPoolMain`、`DictPool` |
 | `Response.E010` のメッセージは「0 to 10」だが、実際の範囲は 1〜10 | `Response`、`Kanji2Kana`、`Kana2Kanji` |
 | `StrategyEnsemble` のコメントに「Classify を追加」とあるが、構成は `StrategyOnlyAi`（内部で分類・生成を切り替え）。分類のみの構成は `StrategyClassifyEnsemble` | `StrategyEnsemble` |
 | `IAiClassify*Model` が `AiGenerate*Model` を継承しており、クラス名と継承元が合っていない（エンジンは分類用を使う） | `model.impl` |

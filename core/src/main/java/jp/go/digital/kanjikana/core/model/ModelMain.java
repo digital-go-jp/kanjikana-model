@@ -47,8 +47,12 @@ public class ModelMain {
         }
         String header = fr.getHeader(infile);
         FileWriter fw = new FileWriter(outfile);
-        fw.write(header+",result",false);
         Params params = new Params(header,kanji_idx,kana_idx,separator,lines );
+        if (has_header) {
+            fw.write(header+params.getSep()+"result",false);
+        } else {
+            fw.write(List.of());
+        }
         Class<?> clazz = Class.forName("jp.go.digital.kanjikana.core.model.impl."+model);
         ModelIF obj = (ModelIF)clazz.getDeclaredConstructor().newInstance();
         int i=0;
@@ -61,7 +65,7 @@ public class ModelMain {
             String kanji = items[params.getSource_idx()];
             String kana = items[params.getTarget_idx()];
             ModelData modelData = obj.run(new ModelData(kanji, kana));
-            String outline=line+","+modelData.isOk();
+            String outline=line+params.getSep()+modelData.isOk();
             fw.write(outline,true);
             i++;
         }

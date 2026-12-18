@@ -128,6 +128,7 @@ public final class Moji {
         s = ReplaceString(s, "チ゛","ヂ");
         s = ReplaceString(s, "ツ゛","ヅ");
         s = ReplaceString(s, "テ゛","デ");
+        s = ReplaceString(s, "ト゛","ド");
         s = ReplaceString(s, "ド゛","ド");
         s = ReplaceString(s, "ハ゛","バ");
         s = ReplaceString(s, "ヒ゛","ビ");
@@ -369,7 +370,7 @@ public final class Moji {
      */
     public static String normalize_basic(String str){
         String s = new String(str);
-        s = s.toUpperCase();
+        s = s.toUpperCase(Locale.ROOT);
         // https://qiita.com/parapore/items/1a63c0cd09fea28fd69f
         s = DefaultFullHalf.INSTANCE.toFullwidth(s); // 半角文字を全角文字へ変換
         s = norm_hirakata(s);

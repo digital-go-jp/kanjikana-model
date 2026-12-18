@@ -54,7 +54,7 @@ class CharApi {
         V("V"),
         s("s"),
         l("l"),
-        Q("O");
+        Q("Q");
 
 
         private final String val;
@@ -101,7 +101,7 @@ class CharApi {
      * @return
      */
     boolean valid_en_string(String s) {
-        for (char c : s.toLowerCase().toCharArray()) {
+        for (char c : s.toLowerCase(java.util.Locale.ROOT).toCharArray()) {
             String ss = String.valueOf(c);
             if (!this.en_char.containsKey(ss)) {
                 return false;
@@ -139,8 +139,8 @@ class CharApi {
             String ss = "";
             if (table.containsKey(s)) {
                 ss = table.get(s).getVal();
-            } else if (table.containsKey(s.toUpperCase())) {
-                ss = table.get(s.toUpperCase()).getVal();
+            } else if (table.containsKey(s.toUpperCase(java.util.Locale.ROOT))) {
+                ss = table.get(s.toUpperCase(java.util.Locale.ROOT)).getVal();
             }
             res.add(ss);
         }

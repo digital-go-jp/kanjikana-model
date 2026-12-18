@@ -73,7 +73,11 @@ public final class KanjiKanaUtil {
             }
         }else if(kanji.contains("［")) {
             String[] items = kanji.split("［");
-            String[] vals = items[1].split("］");
+            if (items.length < 2 || !items[1].contains("］")) {
+                lst.add(kanji);
+                return lst;
+            }
+            String[] vals = items[1].split("］", 2);
 
             lst.add(items[0] + vals[1]); // 現状姓と名前
             lst.add(vals[0] + vals[1]); // 旧姓と名前

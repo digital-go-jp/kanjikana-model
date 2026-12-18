@@ -187,7 +187,7 @@ public final class Resources {
      */
     public static String getModelProperty(final String key) {
         try {
-            String model_key = "MODEL_" + key.replace("Model","").toUpperCase();
+            String model_key = "MODEL_" + key.replace("Model","").toUpperCase(java.util.Locale.ROOT);
             if (properties.containsKey(model_key)){
                 return properties.getProperty(model_key);
             }else{

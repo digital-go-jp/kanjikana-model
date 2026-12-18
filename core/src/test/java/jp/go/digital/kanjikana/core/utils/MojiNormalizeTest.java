@@ -51,6 +51,7 @@ class MojiNormalizeTest {
     @Test
     void normalizeBasicCombinesSeparatedDakuten() {
         assertThat(Moji.normalize_basic("ヤマタ゛　ホ゛ーイ"), equalTo("ヤマダ　ボーイ"));
+        assertThat(Moji.normalize_basic("ト゛"), equalTo("ド"));
     }
 
     @Test
@@ -68,6 +69,17 @@ class MojiNormalizeTest {
     @Test
     void normalizeUpperCasesAlphabet() {
         assertThat(Moji.normalize("billy"), equalTo("ＢＩＬＬＹ"));
+    }
+
+    @Test
+    void alphabetNormalizationDoesNotDependOnDefaultLocale() {
+        java.util.Locale original = java.util.Locale.getDefault();
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("tr-TR"));
+            assertThat(Moji.normalize("billy"), equalTo("ＢＩＬＬＹ"));
+        } finally {
+            java.util.Locale.setDefault(original);
+        }
     }
 
     @Test

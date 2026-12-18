@@ -40,7 +40,7 @@ public class DictPoolMain {
         this.loadDic(resource, normalized, 0);
     }
     private void loadDic(String resource, boolean normalized, int min_freq) throws Exception{
-        String poolkey=DictPool.getMapKey(resource,normalized);
+        String poolkey=DictPool.getMapKey(resource,normalized,min_freq);
         System.out.println("load,"+poolkey);
         JsonNode node = getNode(dir+resource);
         Map<String, Map<String, ResultAttr>>  dict = DictPool.load(node, normalized,min_freq);

@@ -152,7 +152,7 @@ core は次の形式を読めます（`DictPool.load`、事実）。OSS 版で�
 1. [../../core/build.ipynb](../../core/build.ipynb) が `../dict/data/data.<版>/*json` を `core/src/main/resources/dict/` にコピーします（`version='2.0o'`）。リポジトリの `core/src/main/resources/dict/` は空です（事実）。
 2. [../../core/kanjikana.properties](../../core/kanjikana.properties) の `DIC_RELIABLE=/dict/reliable_${project.version}.json` などで読み込み先を指定します。`build.ipynb` は `${project.version}` を版に置き換えて `core/src/main/resources/kanjikana.properties` に書き出します（事実）。
 3. `build.ipynb` は jar を作った後、`DictPoolMain`（`core/src/main/java/jp/go/digital/kanjikana/core/engine/dict/DictPoolMain.java`）で 5 辞書を正規化あり・なしの両方で読み込み、`ObjectOutputStream` で `src/main/resources/dict_<版>.dat`（`DIC_POOL=/dict_${project.version}.dat`）に保存して、jar を作り直します（事実）。統計辞書だけは `DIC_STATISTICS_MINFREQ` で絞り込みます。
-4. 実行時は `DictPool` が `DIC_POOL` をクラスパスから読み込み、プールにない辞書はクラスパスの JSON から読みます（事実）。`DictPoolMain` が保存するキーは `<リソース>_<正規化>`、`DictPool.load` が探すキーは `<リソース>_<正規化>_<最小頻度>` で形式が違うため、プールが使われず毎回 JSON を読んでいる可能性があります（コードを読んだ所見、未検証）。
+4. 実行時は `DictPool` が `DIC_POOL` をクラスパスから読み込み、プールにない辞書はクラスパスの JSON から読みます。プールのキーは `<リソース>_<正規化>_<最小頻度>` です。旧形式のプールは `DictPoolMain` で再生成してください。
 5. 読み込むクラスは `core/src/main/java/jp/go/digital/kanjikana/core/engine/dict/impl/` の `DictReliable`、`DictUnReliable`、`DictItaiji`、`DictTankanji`、`DictStatistics` と、その `Normalized` 版です（ほかに `DictAsIs`、`DictItaijiDummy`）。判定での使われ方は [../INTERNAL_SPEC.md](../INTERNAL_SPEC.md) と [core.md](core.md) を参照してください。
 
 ## 9. train での利用（事実）

@@ -30,7 +30,6 @@ import jp.go.digital.kanjikana.core.engine.ResultEngineParts;
 import jp.go.digital.kanjikana.core.model.AbstModel;
 import jp.go.digital.kanjikana.core.model.ModelData;
 import jp.go.digital.kanjikana.core.model.ModelStatus;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -306,7 +305,6 @@ class ModelImplNoDataTest {
         assertThat(md.getModel(), equalTo("NandokuCharModel"));
     }
 
-    @Disabled("bug: NandokuCharModel.run は exec 前に setModel しないため、未処理の ModelData で IllegalStateException(model is null) になる")
     @Test
     void nandokuCharModelWorksOnFreshModelData() throws Exception {
         ScriptedEngine ce = new ScriptedEngine(Map.of("甲山乙子", "コウヤマオツコ"));

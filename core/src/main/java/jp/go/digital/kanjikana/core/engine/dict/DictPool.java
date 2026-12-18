@@ -84,6 +84,10 @@ public class DictPool {
         return resource+"_"+normalized;
     }
 
+    static String getMapKey(String resource, boolean normalized, int minFreq) {
+        return getMapKey(resource, normalized) + "_" + minFreq;
+    }
+
     /**
      * リソース名から辞書を読み込んで返す
      * @param resource リソース名
@@ -104,7 +108,7 @@ public class DictPool {
      * @throws Exception 一般的なエラー
      */
      synchronized Map<String, Map<String, ResultAttr>> load(String resource, boolean normalized, int min_freq) throws Exception {
-        String poolkey = getMapKey(resource, normalized) + "_" + min_freq;
+        String poolkey = getMapKey(resource, normalized, min_freq);
         if(pool.containsKey(poolkey)){
             return pool.get(poolkey);
         }

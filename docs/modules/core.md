@@ -128,8 +128,8 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 #### KanjiKanaMatchRunner
 
 - 内部の `Strategy` 列挙（`BASIC`、`ONLY_AI`、`ONLY_AI_CLASSIFY`、`ONLY_AI_GENERATE`、`ONLY_DICT`、`ONLY_STAT`、`ENSEMBLE`、`CLASSIFY_ENSEMBLE`、`GENERATE_ENSEMBLE`、`UNRELIABLE`）を、コンストラクタで `Strategy*.newInstance()`（シングルトン）に対応づけます。
-- `run()`: 最初に `ヘッダ + ",start_date,end_date"` を書きます。行ごとに新しい `KanjiKanaMatch` を作り、`conv` で列を取り出して `exec` します。
-- 出力行は `元の行 + sep + isOk + sep + status + sep + notes + "," + 開始時刻 + "," + 終了時刻` です。時刻の前の区切りは TSV でもカンマです（事実）。
+- `run()`: 入力ヘッダがある場合、`ok`、`status`、`notes`、`start_date`、`end_date` を追加します。行ごとに新しい `KanjiKanaMatch` を作り、`conv` で列を取り出して `exec` します。
+- 出力行は `元の行 + sep + isOk + sep + status + sep + notes + sep + 開始時刻 + sep + 終了時刻` です。ヘッダがない場合はデータ行のみ出力します。
 - 例外が出た行はログに出して出力しません（事実）。
 
 #### KanjiKanaMatch
@@ -263,7 +263,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 - 辞書: [DictPool](../../core/src/main/java/jp/go/digital/kanjikana/core/engine/dict/DictPool.java)`.newInstance()` は、初回に `DIC_POOL`（`/dict_<版>.dat`）を `ObjectInputStream` で復元します。
   - 各 `Dict*` シングルトンは `DictPool.load(resource, normalized, min_freq)` で辞書を取ります。プールに無いときだけ JSON（`DIC_*`）を Jackson で読みます。
   - 読み込み時に、キーと読みに `Moji.normalize_basic`（正規化版は `Moji.normalize`）をかけます。頻度 `freq` が `min_freq` 未満の組は捨てます。頻度は `DictProbs.calcStatisticsProbs` で 0〜1 に変換します。
-  - 推測: `DictPoolMain` は `resource_normalized` を、`DictPool.load` は `resource_normalized_minfreq` をキーにしています（事実）。このためプールのキーが一致せず、実行時に JSON から読み直している可能性があります。プールが実際に使われるかは未検証です。
+  - `DictPoolMain` と `DictPool.load` は `resource_normalized_minfreq` をキーにします。旧形式の辞書プールは再生成してください。
 - AI モデル: [AbstAiEngine](../../core/src/main/java/jp/go/digital/kanjikana/core/engine/ai/AbstAiEngine.java)`.loadModelFromResource` は、JAR 内の `.pt` を `File.createTempFile` で一時ファイルへコピーします（`deleteOnExit`）。それを DJL の `Criteria` で CPU（PyTorch エンジン）に読み込みます。
   - 語彙（`vocab_*.txt`、`char2id_*.json`）とパラメタ（`params*.json`）は `getResourceAsStream` で読みます。
   - DJL は初回実行時に PyTorch のネイティブライブラリを `~/.djl.ai` にダウンロードします（[../INTERNAL_SPEC.md](../INTERNAL_SPEC.md) 記載）。
@@ -339,13 +339,12 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
   - `utils`（`MojiTest`）、`engine`（`ResourcesTest`、各 `*EngineTest`、`ai`、`dict`）
   - `model.impl` の各モデル
   - `executor`（`OutputMakerTest`、`etc`、`generate`、`match`）
-- 実行コマンドは `cd core && mvn test` です。辞書と AI モデルが `src/main/resources/` にそろっていないと、既存テストの多くは失敗します（実測。JDK 21 で 402 件中 336 件）。期待値は辞書の中身に依存します。
-- 辞書・モデルなしで実行できるテストには `@Tag("nodata")` を付けています（実測。JDK 21 で 244 件、既知の不具合を記録した `@Disabled` など 8 件はスキップ）。対象は文字の正規化（`Moji`）、氏名の分割、確率計算（`Probability`）、`ModelData`、出力 JSON（`Output`、`OutputMaker`）、入力の分割（`Params`）、ストラテジの流れとアンサンブルの組み立て（スタブのモデルを使用）、モデル実装、CLI の引数と入出力、外国人モデルの文字列処理（`CharApi` を含む）、合成 JSON による辞書の読み込み（`DictPool`、`AbstDict`）、合成辞書による難読判定（`NandokuEngine`）、AI の探索パラメータとキャッシュなどです。AI 推論本体と配布辞書の読み込みは対象外です。
+- 実行コマンドは `cd core && mvn test` です。辞書と AI モデルが `src/main/resources/` にそろっていないと、既存テストの多くは失敗します。期待値は辞書の中身に依存します。
+- 辞書・モデルなしで実行できるテストには `@Tag("nodata")` を付けています。対象は文字の正規化（`Moji`）、氏名の分割、確率計算（`Probability`）、`ModelData`、出力 JSON（`Output`、`OutputMaker`）、入力の分割（`Params`）、ストラテジの流れとアンサンブルの組み立て（スタブのモデルを使用）、モデル実装、CLI の引数と入出力、外国人モデルの文字列処理（`CharApi` を含む）、合成 JSON による辞書の読み込み（`DictPool`、`AbstDict`）、合成辞書による難読判定（`NandokuEngine`）、AI の探索パラメータとキャッシュなどです。AI 推論本体と配布辞書の読み込みは対象外です。
   ```bash
   mvn -B -f core/pom.xml test -Dgroups=nodata
   ```
 - GitHub Actions（[java-tests.yml](../../.github/workflows/java-tests.yml)）は、core・api・mcp-server・sample の `nodata` テストを実行します。
-- 既存の `OutputMakerTest.keepsGenerationProbabilityInTheZeroToOneScale` は、テスト名（0〜1 の尺度を保つ）と期待値（50）が食い違っており、辞書の有無にかかわらず失敗します（実測）。
 
 ---
 
@@ -365,15 +364,14 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 
 | # | 内容 | 根拠 |
 |---|------|------|
-| 1 | **`--has_header` の扱い**。既定値は `true` です。ヘッダのない入力では `--has_header false` を付けないと 1 行目のデータが失われます。`false` のときは出力ヘッダが `null,start_date,end_date` になります | 実測、コード |
+| 1 | **`--has_header` の扱い**。既定値は `true` です。ヘッダのない入力では `--has_header false` を付けないと 1 行目のデータが失われます | コード |
 | 2 | **`ONLY_AI` を CLI で選べない**。`KanjiKanaMatchRunner.Strategy` にはありますが、`KanjiKanaMatchMain` の `choices` にありません | コード |
 | 3 | `AbstStrategyEnsemble` の `okcnt` は、シングルトンのストラテジーのインスタンス変数です。`--thread_num` が 2 以上だと、スレッド間で値が混ざる恐れがあります（多数決のストラテジーに影響） | コード、推測 |
 | 4 | `KanjiKanaMatchMain` の分割は `size/thread_num+1` 件ずつです。パーティション数がスレッド数より少なくなる場合があり（例: 12 件・5 スレッドで 4 個）、スレッド番号でパーティションを取り出しているので `IndexOutOfBoundsException` の恐れがあります | コード、推測（未実行） |
-| 5 | 出力行の時刻の前の区切りは、TSV でもカンマです。`FileWriter` は行ごとにファイルを開閉し、コンストラクタで既存ファイルを削除します（同じ出力先に再実行すると上書きされます） | コード |
+| 5 | `FileWriter` は行ごとにファイルを開閉し、コンストラクタで既存ファイルを削除します（同じ出力先に再実行すると上書きされます） | コード |
 | 6 | `E010` のメッセージは「max is not between 0 to 10」ですが、実際の許容範囲は 1〜10 です。AiGenerate の notes の `Probability` が 1 を超える場合があります | コード、[../INTERNAL_SPEC.md](../INTERNAL_SPEC.md) |
 | 7 | `kanjikana.properties` は JAR に焼き込まれます。設定を変えるには再ビルドが必要です。読み込みに失敗しても fatal ログだけで処理を続け、その後の `getProperty` で失敗すると推測します | コード、推測 |
 | 8 | `PropKey` に `MDOEL_IAICHAR` という綴り誤りがあります（現在は未使用の重みキー） | コード |
-| 9 | `DictPoolMain` が保存するプールのキー（`resource_normalized`）と、`DictPool.load` が探すキー（`resource_normalized_minfreq`）の形が違います。事前シリアライズの効果が出ていない可能性があります | コード、推測（未検証） |
 | 10 | [execute.ipynb](../../core/execute.ipynb) の引数説明は古く、存在しない `okfile`/`ngfile`/`logfile`、ストラテジー `ONLY_AI`/`AI`、`has_header` の既定値 `false`、存在しない `../version.txt` を記載しています。正しい引数は [core/README.md](../../core/README.md) を参照してください | コード |
 | 11 | `IAiClassify*Model` は `AiGenerate*Model` を継承しています（名前と継承元が合っていない）。`StrategyEnsemble` の javadoc「Classify を追加」も実装と合っていません | コード |
 

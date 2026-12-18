@@ -169,7 +169,12 @@ public final class KanjiKanaMatchRunner implements Runnable {
         long thread_id = Thread.currentThread().getId();
         String line = null;
         try {
-            outfile.write(this.header+",start_date,end_date",false);
+            if (this.header != null) {
+                outfile.write(this.header+params.getSep()+"ok"+params.getSep()+"status"+params.getSep()+"notes"
+                        +params.getSep()+"start_date"+params.getSep()+"end_date",false);
+            } else {
+                outfile.write(List.of());
+            }
             for (int i = 0; i < this.lines.size(); i++) {
                 KanjiKanaMatch match = new KanjiKanaMatch(strategyif);
                 Date stdate = new Date();
@@ -193,7 +198,7 @@ public final class KanjiKanaMatchRunner implements Runnable {
                 }
                 SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS Z");
                 String outline=line+params.getSep() + StatusMatch.isOk(sm) + params.getSep() + o.result.getAdditionalProperties().get(OutputMaker.ADDITIONAL_KEY_STATUS) + params.getSep() + o.result.getAdditionalProperties().get(OutputMaker.ADDITIONAL_KEY_NOTES);
-                outline+=","+df.format(stdate)+","+df.format(new Date());
+                outline+=params.getSep()+df.format(stdate)+params.getSep()+df.format(new Date());
                 outfile.write(outline,true);
                 /*
                 if (o.response == Response.OK && sm!=null && StatusMatch.isOk(sm) ){
