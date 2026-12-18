@@ -22,6 +22,12 @@ mvn -f core/pom.xml compile assembly:single
 
 Javadocは `mvn -f core/pom.xml javadoc:javadoc` で生成する。
 
+辞書・学習済みモデルなしで実行できるテスト（`@Tag("nodata")`）は次のコマンドで実行する。辞書・モデルが必要なテストを含む全件は `mvn -f core/pom.xml test` で実行するが、`src/main/resources` に辞書・モデルが必要である。
+
+```sh
+mvn -f core/pom.xml test -Dgroups=nodata
+```
+
 ## 実行
 
 リポジトリルートから実行する。以下の `JAR` は手元のJARのパスに置き換える。必要なヒープ容量は辞書・モデル資材に依存する。コマンド例のヒープ指定は[run.sh](./run.sh)に合わせている。ログ設定を変える場合は `-Dlog4j.configurationFile=core/log4j2.xml` をJavaに指定する。

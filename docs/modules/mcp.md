@@ -134,6 +134,8 @@ java -jar mcp-server/client-sample/target/kanjikana-mcp-client-sample-1.0.0.jar
 uv run --project mcp-server/client-sample-python python mcp-server/client-sample-python/client.py
 ```
 
+テストは `mvn -B -f mcp-server/pom.xml verify -Dgroups=nodata` で実行します（実測。JDK 21 で server 33 件中 3 件スキップ、client-sample 5 件）。server のテストは、ツールクラスの入力検査（`max` の範囲、`E001`・`E002`）と、ランダムなポートで起動したサーバへの MCP クライアント接続（ツール 6 個の名前・説明・パラメータ、呼び出し結果）と `main()` の起動を確認します。client-sample のテストは、テスト内で立てた最小の MCP サーバに対して `main()` を実行します。辞書が必要な確認は、辞書がなければスキップします。
+
 README によれば、実行時は core JAR から辞書・モデル資材を読み込みます。初回の AI 推論では、DJL がネイティブライブラリを取得するためにインターネット接続が必要になる場合があります。
 
 ---

@@ -132,6 +132,16 @@ java -Xmx4096M -Dlog4j.configurationFile=log4j2.xml \
 - `log4j2.xml` は `sample/` 内にありません（事実）。ログを出す場合は利用者が用意します。
 - `sample/README.md` によれば、DJL が内部で使う PyTorch のバージョンを実行環境に合わせる必要があり、必要に応じて DJL のバージョンを変更します。
 
+### 5.4 単体テスト
+
+モデルファイルを使わずに実行できる単体テスト（`@Tag("nodata")`）が `src/test/java` にあります。対象は `WordIndex`、`Parameters`、`SearchParam`、`SearchResult`、`AbstSearch`、`Main` の引数解析と入出力、`AiModels` の異常系に加え、スタブのモデル（合成の遷移確率）を使った `GreedySearch` / `BeamSearch` の探索です（実測。JDK 21 で 58 件、既知の不具合を記録した `@Disabled` の 4 件はスキップ）。探索のテストは PyTorch のネイティブライブラリを使い、取得できない環境ではスキップします。学習済みモデルを使う推論は対象外です。
+
+```bash
+mvn -B -f sample/inference_java/pom.xml test -Dgroups=nodata
+```
+
+- `--target_lang fra` が引数解析で拒否される不具合があり（`Main.java` の `choices` に enum の `Lang.fra` を渡しているため）、対応するテストは `@Disabled` にしています（事実）。
+
 ---
 
 ## 6. 本体との関係と注意
