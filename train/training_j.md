@@ -1,6 +1,6 @@
 # 漢字姓名とカタカナ姓名の二値分類アルゴリズム
 
-[モデル学習](./README.md) | [ドキュメント目次](../guides/README.md)
+[モデル学習](./README.md) | [ドキュメント目次](../docs/README.md)
 
 この文書では、[`dataset_j.ipynb`](./dataset_j.ipynb)で分類データを作り、[`training_j.ipynb`](./training_j.ipynb)でTransformer分類器を学習・評価してTorchScriptへ出力する流れを、実装に沿って説明する。
 

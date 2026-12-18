@@ -2,7 +2,7 @@
 
 [English](./README.md) | 日本語
 
-[ドキュメント目次](./guides/README.md) · [クイックスタート](./guides/QUICKSTART.md)
+[ドキュメント目次](./docs/README.md) · [クイックスタート](./docs/QUICKSTART.md)
 
 本プログラムの詳細および使用方法については、[氏名突合支援サービスサポートサイト](https://kktg.digital.go.jp/support/index.html)をご参照ください。
 

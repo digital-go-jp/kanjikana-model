@@ -1,6 +1,6 @@
 # `train_adv_gan_with_valid` のアルゴリズム解説
 
-[モデル学習](./README.md) | [ドキュメント目次](../guides/README.md)
+[モデル学習](./README.md) | [ドキュメント目次](../docs/README.md)
 
 この文書では [`training_j.ipynb`](./training_j.ipynb)及び  [`training_e.ipynb`](./training_e.ipynb)に定義されている `train_adv_gan_with_valid` と、それが学習中に使うバッチ構築処理を説明します。入力は `漢字姓名_カタカナ姓名` 形式の名前ペアと正解ラベルで、ラベルは `1 = TRUE（正しい組み合わせ）`、`0 = FALSE（誤った組み合わせ）` です。
 

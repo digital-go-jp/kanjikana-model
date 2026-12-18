@@ -1,6 +1,6 @@
 # 漢字カナ MCP Server (Spring AI)
 
-[ドキュメント目次](../guides/README.md)
+[ドキュメント目次](../docs/README.md)
 
 Spring AI MCP Server Boot Starterで実装したStreamable HTTP形式のMCPサーバである。漢字カナモデルのコアJavaライブラリを呼び出し、REST APIを経由しない。開発時の前提・規約は[開発メモ](./.github/copilot-instructions.md)を参照。
 

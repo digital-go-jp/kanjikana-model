@@ -1,6 +1,6 @@
 # 氏名漢字カナ突合モデルWeb API
 
-[ドキュメント目次](../guides/README.md)
+[ドキュメント目次](../docs/README.md)
 
 氏名漢字カナ突合モデルをSpring Bootで提供するWeb APIである。
 

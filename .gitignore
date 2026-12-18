@@ -17,7 +17,9 @@ vocab_src.txt
 vocab_tgt.txt
 
 javadoc
-docs
+docs/DESIGN_DOCS.md
+docs/RELEASE.md
+docs/Archive/
 resources
 input.txt
 *.log
