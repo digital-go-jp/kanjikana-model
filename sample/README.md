@@ -36,6 +36,8 @@ trainingで学習したモデルを用いて，PythonのPyTorchライブラリ�
 
 ## inference_java
 
+ビルドと実行には JDK 25（LTS）が必要である。
+
 trainingで学習したモデルを用いて，JavaのDjlライブラリを持ちて推論を行うプログラム。DJL内部では，PyTorchライブラリを使用している。
 DJLは，内部で使用しているPytorchライブラリのバージョンを実行する環境で動作するPytorchのバージョンと合わせる必要があるので，[Djl](https://djl.ai/engines/pytorch/pytorch-engine/)のバージョンを適宜変更する日宇町がある。
 

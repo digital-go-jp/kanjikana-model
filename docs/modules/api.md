@@ -19,7 +19,7 @@
 | [build.ipynb](../../api/build.ipynb) | ○ | ビルド手順です（Jupyter）。`ver="2.0o"`、`YMD="20260929"`、`TODAY`（実行日）を設定し、`sed` で `pom.xml.template` の `VER`・`WEB` を版番号に置換して `pom.xml` を生成します。続いて `../core/lib/kanjikana_core-${VER}-${YMD}-jar-with-dependencies.jar` を `mvn install:install-file` でローカルリポジトリへ登録し、`mvn dependency:copy-dependencies`、`mvn clean install package -Dmaven.test.skip=true`、`mvn javadoc:javadoc` を実行します。最後に `target/kanjikana_api-${VER}-${TODAY}-jar-with-dependencies.jar` を `lib/kanjikana_api-${VER}-${YMD}-jar-with-dependencies.jar` へ移動します。実行前に `target/` を削除します。 |
 | [execute.ipynb](../../api/execute.ipynb) | ○ | 起動手順です（Jupyter）。`lib/*2.0o*.jar` をファイル名順に並べた最後の JAR を選び、`Dockerfile.template` の `JAR` をそのファイル名に置換して `Dockerfile` を生成します。続いて `docker build -t kanjikanaapi:$VER .` と `docker run --rm --name kanjikanaapi -p 127.0.0.1:8080:8080 -it kanjikanaapi:$VER` を実行します。 |
 | [exec.py](../../api/exec.py) | ○ | 負荷・精度検証用の HTTP クライアントです（Python 標準ライブラリのみ）。CSV の `--kanji_idx`（既定 1）・`--kana_idx`（既定 2）列を `--thread_num`（既定 2）個のプロセスに分割し、`--url`（既定 `http://localhost:8080/detail`）へ `debug=1` を付けて GET します。入力の既定値は `../core/input.txt` です。結果はプロセスごとに `{outfile}.{procid}`（既定 `out.txt.N`）へ `kanji,kana,status,開始時刻,終了時刻` の形式で追記します。 |
-| [Dockerfile.template](../../api/Dockerfile.template) | ○ | Amazon Linux 2023 と Java 21（Corretto）のイメージです。`conf/log4j2.xml` を `/log4j2.xml` に、`lib/JAR` を `/app.jar` に、`.djl.ai/` を `/root/.djl.ai/` に、`.cache/` を `/root/.cache/` にコピーします。`ENTRYPOINT` は `java -Xmx8192M -Dlog4j.configurationFile=/log4j2.xml -jar /app.jar` です。 |
+| [Dockerfile.template](../../api/Dockerfile.template) | ○ | Amazon Linux 2023 と Java 25（Corretto）のイメージである。`conf/log4j2.xml` を `/log4j2.xml` に、`lib/JAR` を `/app.jar` に、`.djl.ai/` を `/root/.djl.ai/` に、`.cache/` を `/root/.cache/` にコピーする。`ENTRYPOINT` は `java -Xmx8192M -Dlog4j.configurationFile=/log4j2.xml -jar /app.jar` である。 |
 | [Dockerfile](../../api/Dockerfile) | ○ | テンプレートの `JAR` を `kanjikana_api-2.0o-20260929-jar-with-dependencies.jar` に置換した生成済みファイルです。`execute.ipynb` を実行すると上書きされます。 |
 | [conf/log4j2.xml](../../api/conf/log4j2.xml) | ○ | Log4j2 の設定です。Root レベルは `debug` で、コンソールと `/tmp/app.log`（コンテナ内）の両方に出力します。 |
 | [pom.xml.template](../../api/pom.xml.template) | ○ | Maven POM のテンプレートです。`WEB`（API の版）と `VER`（core の版）を `sed` で置換して `pom.xml` を作ります。 |
@@ -141,8 +141,8 @@ HTTP ステータスについて、コントローラ内で返すエラー（`E0
 |------|----------|------|
 | 待ち受けポート | 8080 | Spring Boot の既定値です。`application.properties` はありません。 |
 | JVM ヒープ | `-Xmx8192M` | `Dockerfile` の `ENTRYPOINT` で指定します。ホストまたはコンテナに 8GB 以上のメモリを割り当ててください（README には記載なし）。 |
-| Java | コンパイルは 17（POM の `maven.compiler.source/target`）、実行は 21（Corretto。`Dockerfile`） | |
-| Spring Boot | 親 POM `3.2.2` | `spring-boot-starter-web` / `-log4j2` / `-thymeleaf` などを個別の版で指定しています。 |
+| Java | ビルド・実行ともに 25（LTS） | POM の `java.version` と Dockerfile の Corretto 25 で指定する。 |
+| Spring Boot | 親 POM `3.5.16` | スターターおよび管理対象の依存関係は親 POM に従う。 |
 | core 依存 | `jp.go.digital.kanjikana:kanjikana_core:${VER}`（`2.0o`） | ローカル Maven リポジトリから解決します。`build.ipynb` の `mvn install:install-file` で core JAR を事前に登録します。POM 内の `system` スコープ指定と `maven-install-plugin` はコメントアウトされています。 |
 | 出力 JAR 名 | `${artifactId}-${version}-${maven.build.timestamp}-jar-with-dependencies.jar`（日付は `yyyyMMdd`） | `maven-assembly-plugin` が生成し、`mainClass` は `jp.go.digital.kanjikana.api.App` です。 |
 | ログ | `conf/log4j2.xml` → コンテナ内 `/log4j2.xml` | Root は `debug` で、出力先はコンソールと `/tmp/app.log` です。各コントローラは **入力された氏名を debug ログに出力します**。本番では、ログレベルの引き上げやマスキングを検討してください。 |

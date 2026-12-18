@@ -53,7 +53,7 @@ flowchart TD
 
 ## ビルド
 
-JDK 17以上とMaven 3が必要である。辞書と学習済みモデルを含むコアJARを `core/lib/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar` に配置する。[サポートサイト](https://kktg.digital.go.jp/support/index.html)の「リソース」または [coreのビルド手順](../core/README.md#コンパイル)を参照。別の日付のJARを使用する場合は [server/pom.xml](./server/pom.xml) の `systemPath` を合わせる。
+JDK 25（LTS）と Maven 3 が必要である。辞書と学習済みモデルを含むコアJARを `core/lib/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar` に配置する。[サポートサイト](https://kktg.digital.go.jp/support/index.html)の「リソース」または [coreのビルド手順](../core/README.md#コンパイル)を参照。別の日付のJARを使用する場合は [server/pom.xml](./server/pom.xml) の `systemPath` を合わせる。
 
 リポジトリルートで実行する。
 

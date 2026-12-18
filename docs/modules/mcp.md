@@ -24,7 +24,7 @@
 
 | パス | artifactId | 内容 |
 |------|------------|------|
-| `mcp-server/pom.xml` | `kanjikana-mcp-parent`（1.0.0、`pom`） | 親 POM です。`maven.compiler.release=17`、Spring Boot `4.0.0`（`spring-boot-dependencies`）と Spring AI `2.0.0`（`spring-ai-bom`）を BOM として import します。モジュールは `server` と `client-sample` です。 |
+| `mcp-server/pom.xml` | `kanjikana-mcp-parent`（1.0.0、`pom`） | 親 POM である。`maven.compiler.release=25` を指定し、Spring Boot `4.0.0`（`spring-boot-dependencies`）と Spring AI `2.0.0`（`spring-ai-bom`）を BOM として import する。モジュールは `server` と `client-sample` である。 |
 | `mcp-server/server/pom.xml` | `kanjikana-mcp-server` | MCP サーバ本体です。依存は `spring-ai-starter-mcp-server-webmvc`、`jackson-annotations` 2.21、`logback-classic` / `logback-core` 1.5.25、`kanjikana_core` 2.0o（`system` スコープ、`${project.basedir}/../../core/lib/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar`）です。`spring-boot-maven-plugin` の `repackage` で実行可能 JAR `kanjikana-mcp-server-1.0.0.jar` を作り、`includeSystemScope=true` で core JAR を同梱します。 |
 | `mcp-server/client-sample/pom.xml` | `kanjikana-mcp-client-sample` | Java クライアントサンプルです。依存は `spring-ai-starter-mcp-client` と `jackson-annotations` 2.21 で、`kanjikana-mcp-client-sample-1.0.0.jar` を作ります。 |
 | `mcp-server/client-sample-python/` | `kanjikana-mcp-client-sample`（`pyproject.toml`） | Python クライアントサンプルです（Maven 対象外）。 |
@@ -114,7 +114,7 @@ LM Studio では **Program > Install > Edit mcp.json** の `mcpServers` に次�
 
 ## 5. ビルド・起動（未検証）
 
-前提（README の記載）: JDK 17 以上と Maven 3 が必要です。辞書と学習済みモデルを含む core JAR を `core/lib/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar` に配置します。入手方法はサポートサイトの「リソース」、または [core の README](../../core/README.md) の「コンパイル」節を参照してください。別の日付の JAR を使う場合は `server/pom.xml` の `systemPath` を合わせます。
+前提: JDK 25（LTS）と Maven 3 が必要である。辞書と学習済みモデルを含む core JAR を `core/lib/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar` に配置する。入手方法はサポートサイトの「リソース」、または [core の README](../../core/README.md) の「コンパイル」節を参照。別の日付の JAR を使う場合は `server/pom.xml` の `systemPath` を合わせる。
 
 - 事実: 本書作成時のチェックアウトには `core/lib/` が存在しません。`core/.gitignore` が `*.jar` を除外しているため、利用者が用意する必要があります。
 

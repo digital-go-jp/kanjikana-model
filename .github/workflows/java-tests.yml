@@ -29,10 +29,13 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: maven
 
       # Dictionaries and AI models are not in this repository, so only tests tagged "nodata" run here.
+      - name: core benchmark tests
+        run: python3 -m unittest discover -s core -p 'test_benchmark.py' -v
+
       - name: core (test and install)
         run: mvn -B -f core/pom.xml install -Dgroups=nodata
 

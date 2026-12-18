@@ -307,7 +307,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 
 [pom.xml.template](../../core/pom.xml.template) の主な内容です（事実）。
 
-- groupId `jp.go.digital.kanjikana`、artifactId `kanjikana_core`、Java 17（`maven.compiler.source`/`target`）。
+- groupId `jp.go.digital.kanjikana`、artifactId `kanjikana_core`、Java 25（`maven.compiler.release`）。
 - 主な依存:
   - DJL `api` / `pytorch-engine` 0.26.0、jackson 2.18.6、guava 33.2.0、commons-lang3 3.18.0、commons-collections4 4.4
   - log4j 2.25.4、slf4j 2.0.13、argparse4j 0.9.0、terasoluna-gfw-common 5.11.0 / -string 5.9.0、icu4j 75.1
@@ -344,7 +344,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
   ```bash
   mvn -B -f core/pom.xml test -Dgroups=nodata
   ```
-- GitHub Actions（[java-tests.yml](../../.github/workflows/java-tests.yml)）は、core・api・mcp-server・sample の `nodata` テストを実行します。
+- GitHub Actions（[java-tests.yml](../../.github/workflows/java-tests.yml)）は、JDK 25 で core・api・mcp-server・sample の `nodata` テストを実行する。
 - macOS・OpenJDK 21 で、[配布 JAR 2.0o](https://kktg.digital.go.jp/public/core/2.0o/bin/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar) の JSON 辞書とモデルを隔離したソースコピーに配置して全件テストを実行しました。配布 `.dat` は使用せず、JSON から辞書を読み込みました。変更前は 660 件中 28 件、修正後は追加テストを含む 662 件中 19 件が失敗しました（[PR #5](https://github.com/digital-go-jp/kanjikana-model/pull/5)）。
 - 解消した 9 件のうち 4 件は文字単位のカナ自己一致に関する実装不具合、5 件は配布資材や照合の単位に合わないテスト前提・値の比較方法に起因します。残る失敗には、辞書に対象が収録されない例、分類モデルの出力が期待と異なる例、AI の確率積やアンサンブル平均が判定閾値を下回る例があります。残存する判定の精度は未解決であり、配布 JAR 本体の実行と配布 `.dat` の読み込みも未検証です。
 - 配布資材を使用するテストには、カナから漢字へのモデル推論と、実辞書による複数スレッドの分割・出力確認も含みます。これらのテストは `nodata` の CI 対象には含まれません。
@@ -353,7 +353,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 
 ## 7. 実行時の要件
 
-- Java 17 以上（pom の対象）。実測は OpenJDK 21 で行いました。
+- 現行ソースからビルドした JAR の実行には Java 25（LTS）が必要である。
 - ヒープ: [execute.ipynb](../../core/execute.ipynb) と [run.sh](../../core/run.sh) は 8 GB（`-Xmx8192M` 前後）を指定しています。配布辞書を入れた JAR に必要な量は未検証です。
 - ログ設定は `-Dlog4j.configurationFile=log4j2.xml` で渡します（[execute.ipynb](../../core/execute.ipynb) の形）。
 - DJL は初回実行時に PyTorch のネイティブライブラリを `~/.djl.ai` にダウンロードします。
