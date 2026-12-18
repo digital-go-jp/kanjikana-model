@@ -12,6 +12,7 @@ import sys
 import tempfile
 import uuid
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
@@ -71,6 +72,12 @@ class Counts:
         return [total, self.tp, self.fp, self.tn, self.fn, accuracy, precision, recall, f1]
 
 
+@dataclass
+class StrategyResult:
+    counts: dict[str, Counts]
+    elapsed_ms_per_record: float
+
+
 def required_keys(strategies: list[str]) -> set[str]:
     keys = {"DIC_ITAIJI"}
     for strategy in strategies:
@@ -85,7 +92,7 @@ def required_keys(strategies: list[str]) -> set[str]:
     return keys
 
 
-def check_resources(directory: Path, strategies: list[str]) -> bytes:
+def check_resources(directory: Path, strategies: list[str]) -> tuple[bytes, str]:
     """Check configured resource paths before the JVM can silently fall back."""
     if not directory.is_dir() or directory.is_symlink():
         raise BenchmarkError("リソースディレクトリがないか、シンボリックリンクである。")
@@ -121,7 +128,10 @@ def check_resources(directory: Path, strategies: list[str]) -> bytes:
             missing.append(key)
     if missing:
         raise BenchmarkError("必要なリソースがないか設定が不正である: " + ", ".join(missing))
-    return content
+    version = properties.get("VERSION", "")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", version):
+        raise BenchmarkError("リソース設定の VERSION がないか不正である。")
+    return content, version
 
 
 def prepare_input(source: Path, destination: Path) -> tuple[int, int]:
@@ -156,8 +166,10 @@ def prepare_input(source: Path, destination: Path) -> tuple[int, int]:
     return used, skipped
 
 
-def aggregate(input_path: Path, output_path: Path, strategy: str) -> dict[str, Counts]:
+def aggregate(input_path: Path, output_path: Path, strategy: str) -> StrategyResult:
     counts = {group: Counts() for group in ("all", "foreign", "japanese")}
+    first_end: datetime | None = None
+    last_end: datetime | None = None
     try:
         with input_path.open(encoding="utf-8") as source, output_path.open(encoding="utf-8") as result:
             for number, expected in enumerate(source, 1):
@@ -174,6 +186,18 @@ def aggregate(input_path: Path, output_path: Path, strategy: str) -> dict[str, C
                     raise BenchmarkError(f"{strategy}: スコアが不正である（{number}行目）。") from None
                 if not 0 <= score <= 100 or (parts[4] == "true") != (score >= 50):
                     raise BenchmarkError(f"{strategy}: スコアとCoreの判定が矛盾する（{number}行目）。")
+                timestamps = line.rstrip("\r\n").rsplit(",", 2)
+                if len(timestamps) != 3:
+                    raise BenchmarkError(f"{strategy}: 処理時刻が不足している（{number}行目）。")
+                try:
+                    start = datetime.strptime(timestamps[1], "%Y-%m-%d %H:%M:%S.%f %z")
+                    end = datetime.strptime(timestamps[2], "%Y-%m-%d %H:%M:%S.%f %z")
+                except ValueError:
+                    raise BenchmarkError(f"{strategy}: 処理時刻が不正である（{number}行目）。") from None
+                if end < start:
+                    raise BenchmarkError(f"{strategy}: 処理時刻が逆転している（{number}行目）。")
+                first_end = min(first_end, end) if first_end else end
+                last_end = max(last_end, end) if last_end else end
                 predicted = score >= 50 if strategy in ENSEMBLES else score > 0
                 group = "foreign" if FOREIGN_PATTERN.fullmatch(original[1]) else "japanese"
                 for key in ("all", group):
@@ -182,7 +206,11 @@ def aggregate(input_path: Path, output_path: Path, strategy: str) -> dict[str, C
                 raise BenchmarkError(f"{strategy}: 出力行が入力より多い。")
     except (OSError, UnicodeError) as exc:
         raise BenchmarkError(f"{strategy}: 出力を読み取れない。") from exc
-    return counts
+    total = sum((counts["all"].tp, counts["all"].fp, counts["all"].tn, counts["all"].fn))
+    if not total or first_end is None or last_end is None:
+        raise BenchmarkError(f"{strategy}: 集計対象の出力がない。")
+    elapsed_ms = (last_end - first_end).total_seconds() * 1000 / total
+    return StrategyResult(counts, round(elapsed_ms, 3))
 
 
 def run(jar: Path, strategies: list[str], timeout: int) -> Path:
@@ -190,8 +218,8 @@ def run(jar: Path, strategies: list[str], timeout: int) -> Path:
         raise BenchmarkError("指定したCoreのJARがないか、シンボリックリンクである。")
     if not BENCHMARK.is_dir() or BENCHMARK.is_symlink():
         raise BenchmarkError("benchmark ディレクトリがないか、シンボリックリンクである。")
-    props = check_resources(RESOURCES, strategies)
-    results: list[list[str | int | float]] = []
+    props, version = check_resources(RESOURCES, strategies)
+    results: list[tuple[str, StrategyResult]] = []
     with tempfile.TemporaryDirectory(prefix="kanjikana-benchmark-") as temp:
         directory = Path(temp)
         source = directory / "input.csv"
@@ -230,16 +258,36 @@ def run(jar: Path, strategies: list[str], timeout: int) -> Path:
                 raise BenchmarkError(f"{strategy}: 制限時間を超えた。") from exc
             if completed.returncode != 0 or (log.exists() and log.stat().st_size):
                 raise BenchmarkError(f"{strategy}: Coreの実行中にエラーが発生した。")
-            for group, counts in aggregate(source, output, strategy).items():
-                results.append([strategy, group, skipped, *counts.row()])
+            result = aggregate(source, output, strategy)
+            results.append((strategy, result))
             output.unlink()
-    result_path = BENCHMARK / f"results-{uuid.uuid4().hex}.csv"
+    run_id = uuid.uuid4().hex
+    result_path = BENCHMARK / f"results-{run_id}.csv"
     fd = os.open(result_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
-        writer.writerow(["strategy", "group", "skipped_labels", "n", "tp", "fp", "tn", "fn", "accuracy", "precision", "recall", "f1"])
-        writer.writerows(results)
+        writer.writerow(["strategy", "group", "skipped_labels", "n", "tp", "fp", "tn", "fn", "accuracy", "precision", "recall", "f1", "model_version", "elapsed_ms_per_record"])
+        for strategy, result in results:
+            for group in ("all", "japanese", "foreign"):
+                elapsed: float | str = result.elapsed_ms_per_record if group == "all" else ""
+                writer.writerow([strategy, group, skipped, *result.counts[group].row(), version, elapsed])
+    summary_path = BENCHMARK / f"summary-{run_id}.csv"
+    fd = os.open(summary_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8", newline="") as file:
+        writer = csv.writer(file)
+        columns = ["n", "accuracy", "precision", "recall", "f1"]
+        writer.writerow(
+            ["model_version", "strategy", "elapsed_ms_per_record", "skipped_labels"]
+            + [f"{group}_{column}" for group in ("all", "japanese", "foreign") for column in columns]
+        )
+        for strategy, result in results:
+            row: list[str | int | float] = [version, strategy, result.elapsed_ms_per_record, skipped]
+            for group in ("all", "japanese", "foreign"):
+                values = result.counts[group].row()
+                row.extend([values[0], *values[5:]])
+            writer.writerow(row)
     print(f"対象 {used} 件、対象外 {skipped} 件")
+    print(f"比較表: {summary_path}")
     return result_path
 
 
