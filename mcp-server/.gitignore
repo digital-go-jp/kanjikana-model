@@ -2,3 +2,9 @@
 .classpath
 .project
 .settings/
+!/server/src/main/resources/
+/server/src/main/resources/*
+!/server/src/main/resources/application.properties
+!/client-sample/src/main/resources/
+/client-sample/src/main/resources/*
+!/client-sample/src/main/resources/application.properties

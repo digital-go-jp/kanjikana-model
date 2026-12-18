@@ -61,7 +61,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   }
  *
  *   response: OK or EXXX
- *   result.status: 漢字姓名とカナ姓名の一致度合い　0-99の値を取る。50未満が不一致と判定
+ *   result.status: 漢字姓名とカナ姓名の一致度。一致なら90、不一致なら0である。
  *   }
  * </pre>
  */

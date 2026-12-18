@@ -1,6 +1,6 @@
 # 漢字カナ MCP Server (Spring AI)
 
-Spring AI MCP Server Boot Starterで実装したStreamable HTTP形式のMCPサーバです。漢字カナモデルのコアJavaソースを直接呼び出し、Docker REST APIへのHTTP呼び出しは行いません。
+Spring AI MCP Server Boot Starterで実装したStreamable HTTP形式のMCPサーバである。漢字カナモデルのコアJavaライブラリを呼び出し、REST APIを経由しない。
 
 ## 構成
 
@@ -37,7 +37,7 @@ flowchart TD
 	normalize --> basic{"簡易モデルで一致?"}
 	basic -->|"はい"| output["Output JSON<br/>response / result / version"]
 	basic -->|"いいえ: 詳細モデル"| groups["辞書・統計・AIモデル群"]
-	groups --> vote["結果を集約<br/>一致率の閾値 0.5"]
+	groups --> vote["モデルの結果を集約<br/>一致度を算出"]
 	vote --> output
 
 	dispatch -->|"generate_kana_candidates"| toKana["Kanji2Kana.exec"]
@@ -47,17 +47,19 @@ flowchart TD
 	dispatch -->|"get_model_version"| modelVersion["Resourcesからバージョン取得"]
 ```
 
-`match_name_detail` はまず簡易モデルで判定し、不一致の場合に辞書・統計・AIモデル群の判定結果を集約します。`match_name_simple` と `match_name_ai` はそれぞれ簡易モデルとAIモデルのみを使います。詳細モデルが返す `result.status` は一致度（0〜99）です。
+`match_name_detail` はまず簡易モデルで判定し、不一致の場合に辞書・統計・AIモデル群の判定結果を集約する。`match_name_simple` と `match_name_ai` はそれぞれ簡易モデルとAIモデルのみを使う。`result.status` が50以上なら一致である。
 
 ## ビルド
 
-JDK 17以上とMaven 3が必要です。リポジトリのルートディレクトリで実行します。
+JDK 17以上とMaven 3が必要である。辞書と学習済みモデルを含むコアJARを `core/lib/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar` に配置する。[サポートサイト](https://kktg.digital.go.jp/support/index.html)の「リソース」または [coreのビルド手順](../core/README.md#コンパイル)を参照。別の日付のJARを使用する場合は [server/pom.xml](./server/pom.xml) の `systemPath` を合わせる。
+
+リポジトリルートで実行する。
 
 ```sh
-mvn -f mcp-server/pom.xml package -DskipTests
+mvn -f mcp-server/pom.xml package
 ```
 
-このビルドは `core/lib/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar` を直接参照します。coreのソース再ビルドは行わず、`dict_2.0o.dat` を含む辞書・モデル資産もこのJARから読み込みます。`api/lib/kanjikana_api-2.0o-20260929-jar-with-dependencies.jar` はREST APIの実装を含むため、RESTを経由しないこのMCPサーバでは使用しません。`-DskipTests` は、別途存在する `core` のテスト失敗（資産に依存するテストと `OutputMakerTest` の期待値不一致）を避けてMCPサーバをパッケージするための指定です。初回実行時、DJLが必要なエンジンをダウンロードするためインターネット接続が必要な場合があります。
+このビルドはコアJARを使用し、coreの再ビルドやテストは行わない。実行時にはコアJARから辞書・モデル資材を読み込む。初回のAI推論では、DJLによるネイティブライブラリの取得にインターネット接続が必要な場合がある。
 
 ## 起動
 
@@ -65,7 +67,7 @@ mvn -f mcp-server/pom.xml package -DskipTests
 java -jar mcp-server/server/target/kanjikana-mcp-server-1.0.0.jar
 ```
 
-起動後、MCPクライアントから `http://localhost:8080/mcp` に接続します。既定の待受先はlocalhostです。LANなど別ホストから接続する場合は `server.address` を `0.0.0.0` に変更できますが、その前にファイアウォールや認証などでアクセスを制限してください。
+起動後、MCPクライアントから `http://localhost:8080/mcp` に接続する。[サーバ設定](./server/src/main/resources/application.properties)により、既定の待受先はループバックである。
 
 ## LM Studio
 
@@ -88,8 +90,8 @@ LM Studioの **Program > Install > Edit mcp.json** を開き、`mcpServers` に�
 - `match_name_detail`: 詳細モデルによる氏名照合
 - `match_name_simple`: 簡易モデルによる氏名照合
 - `match_name_ai`: AIモデルによる氏名照合
-- `generate_kana_candidates`: 漢字氏名からカナ候補を生成（`max`: 1-10）
-- `generate_kanji_candidates`: カナ氏名から漢字候補を生成（`max`: 1-10）
+- `generate_kana_candidates`: 漢字氏名からカナ候補を生成（`max`: 1〜10、既定値5）
+- `generate_kanji_candidates`: カナ氏名から漢字候補を生成（`max`: 1〜10、既定値5）
 - `get_model_version`: コアモデルのバージョンを取得
 
 Spring AIのバージョンは2.0.0、Spring Bootのバージョンは4.0.0です。ツールは `@McpTool` アノテーションで登録されます。
@@ -102,25 +104,13 @@ VS CodeのMCP設定に `http://localhost:8080/mcp` を登録し、先にMCPサ�
 
 ## Javaクライアントサンプル
 
-`client-sample/` にSpring AI MCPクライアントの実行例があります。まず別のターミナルでサーバを起動し、その後リポジトリルートでクライアントを起動します。
+上記の手順でサーバを起動してから、別のターミナルでリポジトリルートからクライアントを実行する。
 
 ```sh
-mvn -f mcp-server/pom.xml package -DskipTests
+java -jar mcp-server/client-sample/target/kanjikana-mcp-client-sample-1.0.0.jar
 ```
 
-サーバを起動します。
-
-```sh
-java -jar mcp-server/server/target/kanjikana-mcp-server-1.0.0.jar
-```
-
-別のターミナルでクライアントを実行します。
-
-```sh
-mvn -f mcp-server/client-sample/pom.xml spring-boot:run
-```
-
-クライアントはHTTPで接続し、ツール一覧を取得して `match_name_simple` を呼び出します。実装は [KanjikanaClientSample.java](client-sample/src/main/java/jp/go/digital/kanjikana/mcp/sample/KanjikanaClientSample.java)、サーバ接続設定は `client-sample/src/main/resources/application.yml` です。
+クライアントはHTTPで接続し、ツール一覧を取得して `match_name_simple` を呼び出す。実装は [KanjikanaClientSample.java](client-sample/src/main/java/jp/go/digital/kanjikana/mcp/sample/KanjikanaClientSample.java)、接続先は [クライアント設定](./client-sample/src/main/resources/application.properties)を参照。
 
 ## Pythonクライアントサンプル
 
