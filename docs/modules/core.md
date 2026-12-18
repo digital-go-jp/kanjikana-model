@@ -162,8 +162,8 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 - [AbstStrategyEnsemble](../../core/src/main/java/jp/go/digital/kanjikana/core/executor/match/strategy/AbstStrategyEnsemble.java) `.modelCheck`
   1. `simpleModelCheck`（信頼できるモデル）を実行します。
   2. 信頼度の低いグループごとに `ModelData` を複製し、グループ内のモデルを一致するまで順に試します。どれも一致しなければ `resetTopResult` した新しい複製でやり直します（「大　阪府」のように空白位置がずれた場合への対応）。
-  3. 一致したら `okcnt++` し、`addEnsembleResult(md)` で結果を加えます。
-  4. 最後に各ストラテジーの `isModelOk` で判定します。
+  3. 一致したグループ数を呼び出しごとのローカル変数で数え、`addEnsembleResult(md)` で結果を加えます。
+  4. 最後に各ストラテジーの `isModelOk` で判定します。カウントをインスタンス間で共有しないため、シングルトンのストラテジーを複数スレッドから呼び出しても件数が混ざりません。
 
 ### 3.4 ストラテジーの構成
 
@@ -340,7 +340,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
   - `model.impl` の各モデル
   - `executor`（`OutputMakerTest`、`etc`、`generate`、`match`）
 - 実行コマンドは `cd core && mvn test` です。辞書と AI モデルが `src/main/resources/` にそろっていないと、既存テストの多くは失敗します。期待値は辞書の中身に依存します。
-- 辞書・モデルなしで実行できるテストには `@Tag("nodata")` を付けています。対象は文字の正規化（`Moji`）、氏名の分割、確率計算（`Probability`）、`ModelData`、出力 JSON（`Output`、`OutputMaker`）、入力の分割（`Params`）、ストラテジの流れとアンサンブルの組み立て（スタブのモデルを使用）、モデル実装、CLI の引数と入出力、外国人モデルの文字列処理（`CharApi` を含む）、合成 JSON による辞書の読み込み（`DictPool`、`AbstDict`）、合成辞書による難読判定（`NandokuEngine`）、AI の探索パラメータとキャッシュなどです。AI 推論本体と配布辞書の読み込みは対象外です。
+- 辞書・モデルなしで実行できるテストには `@Tag("nodata")` を付けています。対象は文字の正規化（`Moji`）、氏名の分割、確率計算（`Probability`）、`ModelData`、出力 JSON（`Output`、`OutputMaker`）、入力の分割（`Params`）、ストラテジの流れとアンサンブルの組み立て（スタブのモデルを使用。複数スレッドから同じアンサンブルを実行した場合の判定数分離を含む）、モデル実装、CLI の引数と入出力、外国人モデルの文字列処理（`CharApi` を含む）、合成 JSON による辞書の読み込み（`DictPool`、`AbstDict`）、合成辞書による難読判定（`NandokuEngine`）、AI の探索パラメータとキャッシュなどです。AI 推論本体と配布辞書の読み込みは対象外です。
   ```bash
   mvn -B -f core/pom.xml test -Dgroups=nodata
   ```
@@ -369,7 +369,6 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 |---|------|------|
 | 1 | **`--has_header` の扱い**。既定値は `true` です。ヘッダのない入力では `--has_header false` を付けないと 1 行目のデータが失われます | コード |
 | 2 | **`ONLY_AI` を CLI で選べない**。`KanjiKanaMatchRunner.Strategy` にはありますが、`KanjiKanaMatchMain` の `choices` にありません | コード |
-| 3 | `AbstStrategyEnsemble` の `okcnt` は、シングルトンのストラテジーのインスタンス変数です。`--thread_num` が 2 以上だと、スレッド間で値が混ざる恐れがあります（多数決のストラテジーに影響） | コード、推測 |
 | 5 | `FileWriter` は行ごとにファイルを開閉し、コンストラクタで既存ファイルを削除します（同じ出力先に再実行すると上書きされます） | コード |
 | 6 | `E010` のメッセージは「max is not between 0 to 10」ですが、実際の許容範囲は 1〜10 です。AiGenerate の notes の `Probability` が 1 を超える場合があります | コード、[../INTERNAL_SPEC.md](../INTERNAL_SPEC.md) |
 | 7 | `kanjikana.properties` は JAR に焼き込まれます。設定を変えるには再ビルドが必要です。読み込みに失敗しても fatal ログだけで処理を続け、その後の `getProperty` で失敗すると推測します | コード、推測 |

@@ -22,7 +22,7 @@ public abstract class AbstStrategyEnsemble extends AbstStrategy{
         }
         //List<Double> probList = new ArrayList<>();
         int idx=0;
-        this.okcnt=0;
+        int okCount = 0;
 
         for(List<ModelIF> unreliable: UnReliableModels){
             Date stdate=new Date();
@@ -50,7 +50,7 @@ public abstract class AbstStrategyEnsemble extends AbstStrategy{
             }
             //probList.add(md.getModelProbability());
             if (md.isOk()) {
-                okcnt+=1;  // モデルがOKを出した数を数えておく
+                okCount+=1;  // モデルがOKを出した数を数えておく
             }
 
             modelData.addEnsembleResult(md);
@@ -60,7 +60,10 @@ public abstract class AbstStrategyEnsemble extends AbstStrategy{
             idx = idx+1;
         }
 
-        return isModelOk(modelData);
+        synchronized (this) {
+            this.okcnt = okCount;
+            return isModelOk(modelData);
+        }
 
     }
 
