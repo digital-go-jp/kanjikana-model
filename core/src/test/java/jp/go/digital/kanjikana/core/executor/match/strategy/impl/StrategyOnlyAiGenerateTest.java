@@ -1,5 +1,6 @@
 package jp.go.digital.kanjikana.core.executor.match.strategy.impl;
 
+import jp.go.digital.kanjikana.core.engine.ai.generate.AiKanjiKanaEngine;
 import jp.go.digital.kanjikana.core.executor.match.strategy.StrategyIF;
 import jp.go.digital.kanjikana.core.model.ModelData;
 import org.junit.jupiter.api.BeforeAll;
@@ -40,10 +41,11 @@ public class StrategyOnlyAiGenerateTest {
     }
 
     @Test
-    public void test25() throws Exception{
-        ModelData md = new ModelData("ＳＡＡＤＥＬＤＩＮ　ＡＢＤＵＬＭＯＮＡＭ　ＳＡＹＥＤ　ＡＢＤＵＬＧＡＷＡＤ","ＳＡＡＤＥＬＤＩＮ　ＡＢＤＵＬＭＯＮＡＭ　ＳＡＹＥＤ　ＡＢＤＵＬＧＡＷＡＤ");
+    public void cannotGenerateAlphabetOutsideTargetVocabulary() throws Exception{
+        assertThat(AiKanjiKanaEngine.newInstance().getVocab_tgt().getWord2Index().containsKey("Ａ"), equalTo(false));
+        ModelData md = new ModelData("Ａ","Ａ");
         boolean res = strategy.modelCheck(md, md.getKanji(), md.getKana());
-        assertThat(res, equalTo(true));
+        assertThat(res, equalTo(false));
     }
     @Test
     public void test25a() throws Exception{

@@ -158,6 +158,17 @@ class EngineNoDataTest {
     }
 
     @Test
+    void wordEngineChecksAsIsBeyondOtherDictionaryLengths() throws Exception {
+        DictIF asis = DictAsIsNormalized.newInstance();
+        DictIF shortDict = NandokuEngineNoDataTest.MapDict.of("synthetic", "甲", "コウ");
+        WordEngine engine = new WordEngine(List.of(asis, shortDict), false);
+
+        assertThat(engine.check("アア", "アア").isOk(), is(true));
+        assertThat(engine.check("アア", "アア").getDict(), sameInstance(asis));
+        assertThat(engine.check("アア", "アイ").isOk(), is(false));
+    }
+
+    @Test
     void fWordEngineProbabilityFromForeignerCode() throws Exception {
         FWordEngine engine = new FWordEngine();
         assertThat(engine.isValidEngine(), is(true));

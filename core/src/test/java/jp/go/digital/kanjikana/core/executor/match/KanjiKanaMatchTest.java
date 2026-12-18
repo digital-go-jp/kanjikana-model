@@ -146,6 +146,7 @@ public class KanjiKanaMatchTest {
     @Test
     public void test6() throws Exception{
         Output o = detail.exec("山田　　太郎","ヤマダ　シユン");
-        assertThat(o.result.getAdditionalProperties().get(OutputMaker.ADDITIONAL_KEY_STATUS),equalTo(StatusMatch.NG));
+        StatusMatch status = (StatusMatch) o.result.getAdditionalProperties().get(OutputMaker.ADDITIONAL_KEY_STATUS);
+        assertThat(status.toValue(), equalTo(StatusMatch.NG.toValue()));
     }
 }
