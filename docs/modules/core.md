@@ -162,8 +162,8 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 - [AbstStrategyEnsemble](../../core/src/main/java/jp/go/digital/kanjikana/core/executor/match/strategy/AbstStrategyEnsemble.java) `.modelCheck`
   1. `simpleModelCheck`（信頼できるモデル）を実行します。
   2. 信頼度の低いグループごとに `ModelData` を複製し、グループ内のモデルを一致するまで順に試します。どれも一致しなければ `resetTopResult` した新しい複製でやり直します（「大　阪府」のように空白位置がずれた場合への対応）。
-  3. 一致したら `okcnt++` し、`addEnsembleResult(md)` で結果を加えます。
-  4. 最後に各ストラテジーの `isModelOk` で判定します。
+  3. 一致したグループ数を呼び出しごとのローカル変数で数え、`addEnsembleResult(md)` で結果を加えます。
+  4. 最後に各ストラテジーの `isModelOk` で判定します。カウントをインスタンス間で共有しないため、シングルトンのストラテジーを複数スレッドから呼び出しても件数が混ざりません。
 
 ### 3.4 ストラテジーの構成
 
@@ -193,7 +193,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 | `AsIsWordModel` / `AsIsCharModel` | `WordEngine` / `CharEngine` | `DictAsIsNormalized`（カナ・かなをそのまま比較） | なし |
 | `IReliableWordModel` | `WordEngine` | AsIsNormalized、ReliableNormalized、TankanjiNormalized | あり |
 | `IDictWordModel` | `WordEngine` | AsIsNormalized、ReliableNormalized、UnReliableNormalized、TankanjiNormalized | あり |
-| `IDictCharModel` | `CharEngine` | ReliableNormalized、UnReliableNormalized、TankanjiNormalized | あり |
+| `IDictCharModel` | `CharEngine` | ReliableNormalized、UnReliableNormalized、TankanjiNormalized、AsIsNormalized | あり |
 | `IDictStatisticsModel` | `WordEngine` | AsIsNormalized、StatisticsNormalized | あり |
 | `INandokuWordModel` / `INandokuCharModel` | `NandokuEngine` | `DictAsIs`、`DictTankanji`（正規化なし） | あり |
 | `FWordModel` / `FCharModel` | `FWordEngine` / `FCharEngine` | 外国人名照合（`Foreigner`） | — |
@@ -209,7 +209,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 
 | エンジン | `check(kanji_part, kana_part)` の動き |
 |---------|---------------------------------------|
-| [WordEngine](../../core/src/main/java/jp/go/digital/kanjikana/core/engine/WordEngine.java) | 英数字以外で `漢字の文字数 > カナの文字数 + SKIP_KANJI_GE_KANA_DIFF` のときは NOT_FOUND にします。辞書の最大長を超える場合も NOT_FOUND です。`check_dict` で辞書を順に引きます（辞書が正規化版なら `Moji.normalize` をかけます）。見つからなければ、CJK 漢字を含むときだけ `check_itaiji` で異体字を 1 文字ずつ置き換え、深さ優先で再検索します |
+| [WordEngine](../../core/src/main/java/jp/go/digital/kanjikana/core/engine/WordEngine.java) | 英数字以外で `漢字の文字数 > カナの文字数 + SKIP_KANJI_GE_KANA_DIFF` のときは NOT_FOUND にします。`check_dict` で辞書を順に引きます（辞書が正規化版なら `Moji.normalize` をかけます）。見つからず、有限長辞書の最大長を超える場合は NOT_FOUND です。そうでなければ、CJK 漢字を含むときだけ `check_itaiji` で異体字を 1 文字ずつ置き換え、深さ優先で再検索します |
 | [CharEngine](../../core/src/main/java/jp/go/digital/kanjikana/core/engine/CharEngine.java) | `check_long2short` で、漢字の先頭からの長さ i とカナの先頭からの長さ j を長い順に試し、`WordEngine` で一致した部分の残りを再帰的に照合します（最長一致）。行頭禁則文字（`Moji.isKinsoku`）で始まる分割は飛ばします |
 | [NandokuEngine](../../core/src/main/java/jp/go/digital/kanjikana/core/engine/NandokuEngine.java) | 法務省の難読名許容の指針（2025/02/17 発表）に対応します。置き字、読みの一部、熟字訓を許します。英字・ひらがな・カタカナだけの入力は NG です（v2.0） |
 | [FWordEngine](../../core/src/main/java/jp/go/digital/kanjikana/core/engine/FWordEngine.java) / [FCharEngine](../../core/src/main/java/jp/go/digital/kanjikana/core/engine/FCharEngine.java) | `Foreigner.run` の 4 桁コードの末尾が `0` なら OK です。確率は、コード中の `0` の割合 p を使い、OK なら `0.5 + (PROB_MAX-0.5)·p`、NG なら `PROB_MIN + (0.5-PROB_MIN)·p` です（0.5 は `STRATEGY_EnsembleOkUnderLimit`）。Char 版は空白を除いて照合します |
@@ -340,12 +340,13 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
   - `model.impl` の各モデル
   - `executor`（`OutputMakerTest`、`etc`、`generate`、`match`）
 - 実行コマンドは `cd core && mvn test` です。辞書と AI モデルが `src/main/resources/` にそろっていないと、既存テストの多くは失敗します。期待値は辞書の中身に依存します。
-- 辞書・モデルなしで実行できるテストには `@Tag("nodata")` を付けています。対象は文字の正規化（`Moji`）、氏名の分割、確率計算（`Probability`）、`ModelData`、出力 JSON（`Output`、`OutputMaker`）、入力の分割（`Params`）、ストラテジの流れとアンサンブルの組み立て（スタブのモデルを使用）、モデル実装、CLI の引数と入出力、外国人モデルの文字列処理（`CharApi` を含む）、合成 JSON による辞書の読み込み（`DictPool`、`AbstDict`）、合成辞書による難読判定（`NandokuEngine`）、AI の探索パラメータとキャッシュなどです。AI 推論本体と配布辞書の読み込みは対象外です。
+- 辞書・モデルなしで実行できるテストには `@Tag("nodata")` を付けています。対象は文字の正規化（`Moji`）、氏名の分割、確率計算（`Probability`）、`ModelData`、出力 JSON（`Output`、`OutputMaker`）、入力の分割（`Params`）、ストラテジの流れとアンサンブルの組み立て（スタブのモデルを使用。複数スレッドから同じアンサンブルを実行した場合の判定数分離を含む）、モデル実装、CLI の引数と入出力、外国人モデルの文字列処理（`CharApi` を含む）、合成 JSON による辞書の読み込み（`DictPool`、`AbstDict`）、合成辞書による難読判定（`NandokuEngine`）、AI の探索パラメータとキャッシュなどです。AI 推論本体と配布辞書の読み込みは対象外です。
   ```bash
   mvn -B -f core/pom.xml test -Dgroups=nodata
   ```
 - GitHub Actions（[java-tests.yml](../../.github/workflows/java-tests.yml)）は、core・api・mcp-server・sample の `nodata` テストを実行します。
-- 2026-12-18 に macOS・OpenJDK 21 で、[配布 JAR 2.0o](https://kktg.digital.go.jp/public/core/2.0o/bin/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar) の JSON 辞書とモデルを隔離したソースコピーに配置して全件テストを実行しました。配布 `.dat` は使用せず、JSON から辞書を読み込みました。既存の期待値と一致しないテストが 28 件あり、同じ資材を使用した変更前の `v2.0o` でも同じ 28 件が失敗しました。原因は未確定です（[PR #4](https://github.com/digital-go-jp/kanjikana-model/pull/4)）。
+- macOS・OpenJDK 21 で、[配布 JAR 2.0o](https://kktg.digital.go.jp/public/core/2.0o/bin/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar) の JSON 辞書とモデルを隔離したソースコピーに配置して全件テストを実行しました。配布 `.dat` は使用せず、JSON から辞書を読み込みました。変更前は 660 件中 28 件、修正後は追加テストを含む 662 件中 19 件が失敗しました（[PR #5](https://github.com/digital-go-jp/kanjikana-model/pull/5)）。
+- 解消した 9 件のうち 4 件は文字単位のカナ自己一致に関する実装不具合、5 件は配布資材や照合の単位に合わないテスト前提・値の比較方法に起因します。残る失敗には、辞書に対象が収録されない例、分類モデルの出力が期待と異なる例、AI の確率積やアンサンブル平均が判定閾値を下回る例があります。残存する判定の精度は未解決であり、配布 JAR 本体の実行と配布 `.dat` の読み込みも未検証です。
 - 配布資材を使用するテストには、カナから漢字へのモデル推論と、実辞書による複数スレッドの分割・出力確認も含みます。これらのテストは `nodata` の CI 対象には含まれません。
 
 ---
@@ -368,7 +369,6 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 |---|------|------|
 | 1 | **`--has_header` の扱い**。既定値は `true` です。ヘッダのない入力では `--has_header false` を付けないと 1 行目のデータが失われます | コード |
 | 2 | **`ONLY_AI` を CLI で選べない**。`KanjiKanaMatchRunner.Strategy` にはありますが、`KanjiKanaMatchMain` の `choices` にありません | コード |
-| 3 | `AbstStrategyEnsemble` の `okcnt` は、シングルトンのストラテジーのインスタンス変数です。`--thread_num` が 2 以上だと、スレッド間で値が混ざる恐れがあります（多数決のストラテジーに影響） | コード、推測 |
 | 5 | `FileWriter` は行ごとにファイルを開閉し、コンストラクタで既存ファイルを削除します（同じ出力先に再実行すると上書きされます） | コード |
 | 6 | `E010` のメッセージは「max is not between 0 to 10」ですが、実際の許容範囲は 1〜10 です。AiGenerate の notes の `Probability` が 1 を超える場合があります | コード、[../INTERNAL_SPEC.md](../INTERNAL_SPEC.md) |
 | 7 | `kanjikana.properties` は JAR に焼き込まれます。設定を変えるには再ビルドが必要です。読み込みに失敗しても fatal ログだけで処理を続け、その後の `getProperty` で失敗すると推測します | コード、推測 |

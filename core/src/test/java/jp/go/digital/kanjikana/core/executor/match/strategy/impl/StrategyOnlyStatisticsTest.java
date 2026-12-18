@@ -24,10 +24,10 @@ public class StrategyOnlyStatisticsTest {
 
 
     @Test
-    public void test1() throws Exception{
-        ModelData md = new ModelData("山田　友美","ヤマダ　トモミ");
+    public void emptyOssStatisticsDictionaryDoesNotMatch() throws Exception{
+        ModelData md = new ModelData("甲","コウ");
         boolean res = strategy.modelCheck(md, md.getKanji(), md.getKana());
-        assertThat(res, equalTo(true));
+        assertThat(res, equalTo(false));
     }
 
     @Test

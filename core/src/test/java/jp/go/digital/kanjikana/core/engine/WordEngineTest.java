@@ -131,9 +131,12 @@ public class WordEngineTest {
         assertThat(result.isOk(),equalTo(true));
     }
     @Test
-    public void test14() throws Exception{
-        ResultEngineParts result = engine.check("花梨","ハナナシ");
-        assertThat(result.isOk(),equalTo(true));
+    public void wordAndCharacterEnginesHaveDifferentLookupScope() throws Exception {
+        assertThat(engine.check("漢字", "カンアザ").isOk(), equalTo(false));
+        EngineIF chars = new CharEngine(Arrays.asList(DictAsIsNormalized.newInstance(),
+                DictReliableNormalized.newInstance(), DictUnReliableNormalized.newInstance(),
+                DictTankanjiNormalized.newInstance()), true);
+        assertThat(chars.check("漢字", "カンアザ").isOk(), equalTo(true));
     }
     @Test
     public void test15() throws Exception{

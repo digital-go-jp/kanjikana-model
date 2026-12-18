@@ -53,8 +53,9 @@ public class DictStatisticsTest {
         assertThat(dic.containsValueKey("くるみ","トモミ"),equalTo(false));
     }
     @Test
-    public void test1a() throws Exception{
-        assertThat(dic.containsValueKey("友美","トモミ"),equalTo(true));
+    public void ossStatisticsDictionaryIsEmpty() {
+        assertThat(dic.getMaxKeyLen(), equalTo(0));
+        assertThat(dic.getMaxValLen(), equalTo(0));
     }
     @Test
     public void test1b() throws Exception{

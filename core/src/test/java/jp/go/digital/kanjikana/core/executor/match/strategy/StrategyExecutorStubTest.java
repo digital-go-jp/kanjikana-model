@@ -38,6 +38,12 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.closeTo;
@@ -103,7 +109,9 @@ class StrategyExecutorStubTest {
 
         @Override
         protected boolean isModelOk(ModelData modelData) {
-            return modelData.isOk();
+            boolean ok = okcnt / (double) getUnReliableModels().size() >= getEnsembleOkUnderLimit();
+            modelData.setStatus(ok ? ModelStatus.OK : ModelStatus.NG);
+            return ok;
         }
 
         @Override
@@ -216,6 +224,79 @@ class StrategyExecutorStubTest {
         assertThat(g1.calledKanji, contains("山田", "山田"));
         assertThat(md.getModelProbability(), closeTo(0.2, 1e-12));
         assertThat(s.getEnsembleOkUnderLimit(), closeTo(0.5, 1e-12));
+    }
+
+    @Test
+    void concurrentEnsembleCallsKeepIndependentOkCounts() throws Exception {
+        CountDownLatch secondGroupStarted = new CountDownLatch(1);
+        CountDownLatch releaseSecondGroup = new CountDownLatch(1);
+        AtomicBoolean firstWait = new AtomicBoolean(true);
+        ModelIF aOk = new StatusModel(true, null, null, firstWait);
+        ModelIF aWait = new StatusModel(false, secondGroupStarted, releaseSecondGroup, firstWait);
+        EnsembleStrategy s = new EnsembleStrategy(List.of(),
+                List.of(List.of(aOk), List.of(aWait)));
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            Future<Boolean> a = executor.submit(() ->
+                    s.modelCheck(new ModelData("A", "A"), "A", "A"));
+            assertThat(secondGroupStarted.await(5, TimeUnit.SECONDS), is(true));
+
+            Future<Boolean> b = executor.submit(() ->
+                    s.modelCheck(new ModelData("B", "B"), "B", "B"));
+            assertThat(b.get(5, TimeUnit.SECONDS), is(false));
+            releaseSecondGroup.countDown();
+            assertThat(a.get(5, TimeUnit.SECONDS), is(true));
+        } finally {
+            releaseSecondGroup.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    private static final class StatusModel implements ModelIF {
+        private final boolean ok;
+        private final CountDownLatch started;
+        private final CountDownLatch release;
+        private final AtomicBoolean firstWait;
+
+        private StatusModel(boolean ok, CountDownLatch started, CountDownLatch release, AtomicBoolean firstWait) {
+            this.ok = ok;
+            this.started = started;
+            this.release = release;
+            this.firstWait = firstWait;
+        }
+
+        @Override
+        public ModelData run(ModelData modelData) {
+            return run(modelData.getKanji(), modelData.getKana(), modelData);
+        }
+
+        @Override
+        public ModelData run(String kanji, String kana, ModelData modelData) {
+            if (started != null && firstWait.compareAndSet(true, false)) {
+                started.countDown();
+                try {
+                    if (!release.await(5, TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("Timed out waiting to release concurrent model");
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("Interrupted while waiting for concurrent model", e);
+                }
+            }
+            modelData.setStatus(ok && "A".equals(kanji) ? ModelStatus.OK : ModelStatus.NG);
+            return modelData;
+        }
+
+        @Override
+        public boolean isValidModel() {
+            return true;
+        }
+
+        @Override
+        public boolean isAiModel() {
+            return false;
+        }
     }
 
     @Test
