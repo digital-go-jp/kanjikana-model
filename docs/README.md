@@ -15,6 +15,7 @@
 | 文書 | 内容 |
 |------|------|
 | [コア / CLI](../core/README.md) | Javaライブラリのビルド、突合・推計の引数と入出力 |
+| [Coreのベンチマーク](BENCHMARK.md) | 非公開データを使ったストラテジー別・表記別の精度集計 |
 | [REST API](../api/README.md) | Dockerでの起動、HTTPリクエスト、ビルド・実行用Notebook |
 | [MCPサーバ](../mcp-server/README.md) | Streamable HTTP、提供ツール、クライアントの設定と実行（[開発メモ](../mcp-server/.github/copilot-instructions.md)） |
 | [外部仕様](EXTERNAL_SPEC.md) | 入力データ、コマンドライン、REST API、出力、エラーコード |
