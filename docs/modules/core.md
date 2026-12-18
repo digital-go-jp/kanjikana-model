@@ -8,7 +8,7 @@
 
 > この文書は、公開リポジトリ（版 `2.0o`）のソースコード・設定・ノートブックを読んで書きました。
 > 「**事実**」はコードやファイルから確認できる内容です。「**実測**」はソースからビルドした JAR と小さな合成辞書で動かして確かめた内容です（2026-12-18、macOS、OpenJDK 21）。「**推測**」はコードだけでは確定できない解釈です。
-> 配布の辞書・学習済みモデルを入れた JAR での動作、`mvn test` の全件実行、ノートブックの実行は**未検証**です。
+> 配布 JAR から取り出した辞書・学習済みモデルを使うソースの全件テストも実施しましたが、期待値との不一致が残っています（[6 章](#6-テスト)）。配布 JAR 自体の実行とノートブックの実行は**未検証**です。
 
 ---
 
@@ -102,7 +102,7 @@ sequenceDiagram
 
 #### KanjiKanaMatchMain（CLI）
 
-- `main`: argparse4j で引数を読み、`FileReader` で入力を全行読み、`ListUtils.partition` で `size/thread_num+1` 件ずつに分け、パーティションごとに `KanjiKanaMatchRunner` をスレッドプールへ投入します。出力先は `outfile + "." + i` です（事実）。
+- `main`: argparse4j で引数を読み、`FileReader` で入力を全行読み、`ListUtils.partition` で `size/thread_num+1` 件ずつに分け、実際に作成された各パーティションを `KanjiKanaMatchRunner` に渡して完了を待ちます。出力先は `outfile + "." + i` です。
 - 引数（事実）:
 
 | 引数 | 既定値 | 内容 |
@@ -345,6 +345,8 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
   mvn -B -f core/pom.xml test -Dgroups=nodata
   ```
 - GitHub Actions（[java-tests.yml](../../.github/workflows/java-tests.yml)）は、core・api・mcp-server・sample の `nodata` テストを実行します。
+- 2026-12-18 に macOS・OpenJDK 21 で、[配布 JAR 2.0o](https://kktg.digital.go.jp/public/core/2.0o/bin/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar) の JSON 辞書とモデルを隔離したソースコピーに配置して全件テストを実行しました。配布 `.dat` は使用せず、JSON から辞書を読み込みました。既存の期待値と一致しないテストが 28 件あり、同じ資材を使用した変更前の `v2.0o` でも同じ 28 件が失敗しました。原因は未確定です（[PR #4](https://github.com/digital-go-jp/kanjikana-model/pull/4)）。
+- 配布資材を使用するテストには、カナから漢字へのモデル推論と、実辞書による複数スレッドの分割・出力確認も含みます。これらのテストは `nodata` の CI 対象には含まれません。
 
 ---
 
@@ -367,7 +369,6 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 | 1 | **`--has_header` の扱い**。既定値は `true` です。ヘッダのない入力では `--has_header false` を付けないと 1 行目のデータが失われます | コード |
 | 2 | **`ONLY_AI` を CLI で選べない**。`KanjiKanaMatchRunner.Strategy` にはありますが、`KanjiKanaMatchMain` の `choices` にありません | コード |
 | 3 | `AbstStrategyEnsemble` の `okcnt` は、シングルトンのストラテジーのインスタンス変数です。`--thread_num` が 2 以上だと、スレッド間で値が混ざる恐れがあります（多数決のストラテジーに影響） | コード、推測 |
-| 4 | `KanjiKanaMatchMain` の分割は `size/thread_num+1` 件ずつです。パーティション数がスレッド数より少なくなる場合があり（例: 12 件・5 スレッドで 4 個）、スレッド番号でパーティションを取り出しているので `IndexOutOfBoundsException` の恐れがあります | コード、推測（未実行） |
 | 5 | `FileWriter` は行ごとにファイルを開閉し、コンストラクタで既存ファイルを削除します（同じ出力先に再実行すると上書きされます） | コード |
 | 6 | `E010` のメッセージは「max is not between 0 to 10」ですが、実際の許容範囲は 1〜10 です。AiGenerate の notes の `Probability` が 1 を超える場合があります | コード、[../INTERNAL_SPEC.md](../INTERNAL_SPEC.md) |
 | 7 | `kanjikana.properties` は JAR に焼き込まれます。設定を変えるには再ビルドが必要です。読み込みに失敗しても fatal ログだけで処理を続け、その後の `getProperty` で失敗すると推測します | コード、推測 |
