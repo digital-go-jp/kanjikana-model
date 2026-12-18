@@ -2,6 +2,8 @@
 
 English | [日本語](./README_ja.md)
 
+[Documentation index](./docs/README.md) · [Quickstart](./docs/QUICKSTART.md) (Japanese)
+
 For details about this program and how to use it, see the [Name Matching Support Service website](https://kktg.digital.go.jp/support/index.html).
 
 ## Overview
@@ -11,7 +13,7 @@ The model provides the following three features:
 
 - Name kanji/kana matching
 
-  Takes a name written in kanji or the Latin alphabet and a name written in katakana, and determines whether they match. The result is a score from 0 to 100; a higher score indicates a higher degree of match.
+  Takes a name written in kanji or the Latin alphabet and a name written in katakana, and determines whether they match. With the repository configuration, the score ranges from 0 to 90; a score of 50 or above is treated as a match.
 
 - Name katakana prediction
 
@@ -107,7 +109,7 @@ For Web API setup and usage, see the [api](./api/README.md) documentation.
 
 ## MCP Server
 
-A Spring AI-based MCP server is available over stdio. It invokes the kanjikana core Java source directly without calling the REST API. See the [MCP server README](./mcp-server/README.md) for architecture diagrams, tool flows, and build/run instructions.
+A Spring AI-based MCP server is available over Streamable HTTP. It calls the core Java library without going through the REST API. See the [MCP server README](./mcp-server/README.md) for architecture diagrams, tool flows, and build/run instructions.
 
 ## Sample Programs
 

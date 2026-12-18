@@ -1,5 +1,7 @@
 # 辞書
 
+[ドキュメント目次](../docs/README.md)
+
 オープンソースの辞書データとWikipediaからデータをダウンロードし，漢字・アルファベットとカタカナのペアの辞書を作成する。
 
 辞書の作成方法については，次のNotebookを参照のこと
@@ -114,7 +116,7 @@
 ## Wikipedia
 
   wikipediaからは，概要部分を抜き出して，文頭に　「漢字（読み）・・」　と記載されている場合に，漢字と読み仮名のペアを抜き出す。多少間違えている可能性があるので注意が必要。
-  抽出手順の詳細は[Wikipedia用README](./oss/wikipedia/README.md)を参照のこと。
+  実行順と引数は[辞書作成Notebook](./dictionary.ipynb)を参照。初期の抽出メモは[Archive](../Archive/wikipedia-extraction-notes.md)に保存している。
 
 - [extract_wiki.py](oss/wikipedia/extract_wiki.py)
   Wikipediaのダンプファイルから，概要部分を抜き出す。

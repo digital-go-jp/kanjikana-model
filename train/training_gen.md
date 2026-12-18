@@ -1,5 +1,7 @@
 # `transformer_model.py` のアルゴリズム解説
 
+[モデル学習](./README.md) | [ドキュメント目次](../docs/README.md)
+
 この文書では [`transformer_model.py`](./transformer_model.py) のデータ読み込み、トークン化、Encoder–Decoder Transformer、学習・検証、チェックポイント処理をコードの実装に沿って説明する。
 
 ## 1. 何を学習するプログラムか

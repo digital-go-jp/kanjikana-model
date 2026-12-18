@@ -41,35 +41,16 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * 漢字カナ突合モデル実行用クラス
- * バッチ処理で使う
- * 
- * 
- * <p>実行方法</p>
- * 
+ * CSVまたはTSVから氏名を読み込み、漢字カナ突合の結果を出力する。
+ *
  * <pre>{@code
- * java -Xmx4096M -Dlog4j.configurationFile=path/to/log4j2.xml -classpath path/to/jarfile jp.go.digital.kanjikana.core.executor.match.KanjiKanaMatchMain  --infile path/to/inputfile --okfile path/to/okfile --ngfile path/to/ngfile --logfile path/to/logfile --kanji_idx field_num_to_kanji --kana_idx field_num_to_kana --sep [csv/tsv] --thread_num number_ge_1 --has_header [true/false] --strategy [basic|ensemble/ai]
- * }
- </pre>
-
- * <p>オプション</p>
- * <pre>{@code
- *  -Xmx4096M \   4G以上のメモリが必要
- *  -Dlog4j.configurationFile=path/to/log4j2.xml \ 必要ならばlog4jの定義ファイル
- *  -classpath path/to/jarfile \ jarfileまでのパス
- * jp.go.digital.kanjikana.core.executor.match.KanjiKanaMatchMain \ このクラス
- *  --infile path/to/inputfile \ 入力ファイル　TSVもしくはCSV形式
- *  --okfile path/to/okfile  \ OKと判定された入力ファイルの結果が，このファイルに結果とともに出力される
- *  --ngfile path/to/ngfile  \ NGと判定された入力ファイルの結果が，このファイルに結果とともに出力される
- *  --logfile path/to/logfile \ 実行ログが出力される 
- *  --kanji_idx field_num_to_kanji \ 入力ファイルのどの列に漢字姓名が含まれるか？　0から始まる
- *  --kana_idx field_num_to_kana \ 出力ファイルのどの列にカナ生命が含まれるか？　0から始まる
- *  --sep [csv/tsv] \ 入力ファイルの形式がTSVかCSVか
- *  --thread_num number_ge_1 \ スレッドに分けて計算するかどうか，１以上の整数。1の時はシングルスレッド。スレッドの分けた時には okfile,ngfileのファイル名に拡張子としてスレッド番号が付与される
- *  --has_header [true/false] \ 入力ファイルにヘッダがあるかどうか？　ヘッダがある場合にはokfile, ngfileにも付与される
- *  --strategy [basic|ensemble/ai] \ どのストラテジで計算実行するか　Basicは簡易モデルで信頼度高い辞書マッチのみ。Ensembleは詳細モデルで，簡易モデルを実行しNGとなったものに対して，デジ庁辞書マッチ，統計マッチ，AIマッチを行い多数決で決定する。AIはAIマッチのみを行う。
- *  }
- * </pre>
+ * java -Xmx8192M -cp path/to/core.jar \
+ *   jp.go.digital.kanjikana.core.executor.match.KanjiKanaMatchMain \
+ *   --infile input.txt --outfile output.txt --kanji_idx 1 --kana_idx 2 \
+ *   --has_header true --strategy BASIC
+ * }</pre>
+ *
+ * <p>列番号は0始まりである。{@code --strategy} を省略した場合は {@code ONLY_DICT} を用いる。</p>
  */
 public class KanjiKanaMatchMain {
     private static final Logger logger = LogManager.getLogger(KanjiKanaMatchMain.class);

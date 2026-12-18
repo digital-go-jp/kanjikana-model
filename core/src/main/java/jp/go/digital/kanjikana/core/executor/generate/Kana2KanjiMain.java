@@ -40,27 +40,13 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * AIを用いて，カナから漢字の候補を作成する実行クラス
- * バッチ処理で行い，ログファイルに出力する
- *
- * <p>実行方法</p>
+ * CSVまたはTSVのカタカナ氏名から漢字・アルファベット候補を推計し、出力ファイルに書き込む。
  *
  * <pre>{@code
- * java -Xmx4096M -Dlog4j.configurationFile=path/to/log4j2.xml -classpath path/to/jarfile jp.go.digital.kanjikana.core.executor.generate.Kana2KanjiMain  --infile path/to/inputfile --n_best number_ge_1
- * }
- * </pre>
- *
- * <p>オプション</p>
- *
- * <pre>{@code
- *  -Xmx4096M \   4G以上のメモリが必要
- *  -Dlog4j.configurationFile=path/to/log4j2.xml \ 必要ならばlog4jの定義ファイル
- *  -classpath path/to/jarfile \ jarfileまでのパス
- * jp.go.digital.kanjikana.core.executor.match.KanjiKanaMatchMain \ このクラス
- *  --infile path/to/inputfile \ 入力ファイル　１つのカナ姓名が１行に格納されている，複数行可
- *  --n_best number_ge_1 \ 漢字姓名の推論結果を幾つ出力するか
- *  }
- *  </pre>
+ * java -Xmx8192M -cp path/to/core.jar \
+ *   jp.go.digital.kanjikana.core.executor.generate.Kana2KanjiMain \
+ *   --infile input.txt --outfile output.txt --kana_idx 2 --has_header true --n_best 5
+ * }</pre>
  */
 public class Kana2KanjiMain {
     private static final Logger logger = LogManager.getLogger(Kana2KanjiMain.class);

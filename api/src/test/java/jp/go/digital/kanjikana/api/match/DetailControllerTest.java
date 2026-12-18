@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package jp.go.digital.kanjikana.webapp.match;
+package jp.go.digital.kanjikana.api.match;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,12 +37,9 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 public class DetailControllerTest {
 
     @Test
-    void test(@Autowired MockMvc mvc) throws Exception {
-
-        mvc.perform(
-                MockMvcRequestBuilders.get("/detail?kanji=山田　花子&kana=ヤマダハナコ"))
-                .andExpect(MockMvcResultMatchers.status().isOk());
-     //           .andExpect(MockMvcResultMatchers.content().string("HelloWorld")
-     //           );
+    void detailReportsMissingKana(@Autowired MockMvc mvc) throws Exception {
+        mvc.perform(MockMvcRequestBuilders.get("/detail").param("kanji", "山田　太郎"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.response").value("E002"));
     }
 }

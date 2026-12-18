@@ -108,18 +108,6 @@
     </dependencies>
 
     <build>
-        <sourceDirectory>src_o/main/java</sourceDirectory>
-        <testSourceDirectory>src_o/test/java</testSourceDirectory>
-        <resources>
-                <resource>
-                    <directory>src_o/resources</directory>
-                </resource>
-        </resources>
-        <testResources>
-                <testResource>
-                    <directory>src_o/test/resources</directory>
-                </testResource>
-        </testResources>
         <plugins>
             <!--
             <plugin>

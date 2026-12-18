@@ -1,5 +1,7 @@
 # AIモデル訓練用スクリプト
 
+[ドキュメント目次](../docs/README.md)
+
 ## モデル
 ### 生成型
 「漢字からカナを生成するモデル」と「カナから漢字を生成するモデル」の２つがある。詳細のアルゴリズムは [training_gen.md](training_gen.md)参照
@@ -21,6 +23,9 @@
 
 カナ姓名から漢字姓名を生成するモデルの実行方法は[training_r.ipynb](./training_r.ipynb)を実行することで、PytorchモデルとJavaで読めるようにTorchScript形式のデータへの変換まで行っている。
 
+## 学習済みモデルのファインチューニング
+
+配布している学習済みの生成モデルを、追加データで再学習する手順は[finetuning.ipynb](./finetuning.ipynb)を参照。
 
 
 ## 漢字とカナのペアを与えて、一致するかどうかを予測する２値分類モデル 
@@ -36,6 +41,7 @@
 ---
 # スクリプト
 各スクリプトの詳細については下記の通りである。
+この節のコマンドは `train/` を作業ディレクトリとして実行する。
 ## データセットスクリプト
 
 - [mergedic.py](./mergedic.py)
@@ -76,28 +82,24 @@
   ひらがなとカタカナの一文字ずつのペアを作成する
 
   ```bash
-  python kana.py --outfile hirakata.txt --reverse
+  python kana.py --outfile hirakata.txt
   ```
 
   - \--outfile
   出力されるファイル名
-  - \--reverse
-   このオプションを指定した時、カタカナから漢字を学習するデータセットを作成する
 
 
-- [json2text.py](./json2text.py)
+- [json2txt.py](./json2txt.py)
   JSONで作成された辞書データを，CSV形式へ変換する
 
   ```bash
-  python json2text.py --jsonfile tankanji.json --outfile tankanji.txt --reverse
+  python json2txt.py --json tankanji.json --txt tankanji.txt
   ```
 
-  - \--jsonfile
+  - \--json
     入力するJSONファイル
-  - \--outfile
+  - \--txt
     出力するCSVファイル
-  - \--reverse
-   このオプションを指定した時、カタカナから漢字を学習するデータセットを作成する
 
 - [omit_testval.py](./omit_testval.py)
   開発，検証用に，訓練データに入っているものがあれば，削除する(インサンプルを阻止)
@@ -145,22 +147,16 @@
 
 
 - [format.py](./format.py)
-  ２つの漢字・アルファベットとカタカナの入ったファイルから，JSONL形式に変換する
+  漢字・アルファベットとカタカナの入ったファイルを、`translation.kanji` と `translation.kana` を持つJSONL形式に変換する。
 
   ```bash
-  python format.py --src train.src --tgt train.tgt --outfile train.jsonl --src_key kanji --tgt_key kana
+  python format.py --src train.src --tgt train.tgt --outfile train.jsonl
   ```
 
   - \--src
     入力側のデータファイル。１列のデータ。tgtと行が対応する。
   - \--tgt
     出力側のデータファイル，１列のデータ。srcと行が対応する。
-  - \--tgt_key
-    jsonlファイルのtgtの辞書のキー
-  - \--src_key
-    jsonlファイルのsrcの辞書のキー
-  - \--key
-    jsonlファイルのsrcとtgtで作成される辞書型のキー
   - \--outfile
     出力されるJSONLファイル
 
@@ -201,10 +197,10 @@
   - \--ffn_hid_dim
     FFNのDimension
 
-  - \--num_encoder_layer
+  - \--num_encoder_layers
     エンコードレイヤーの数
 
-  - \--num_decoder_layer
+  - \--num_decoder_layers
     デコードレイヤーの数
 
   - \--lr
@@ -305,11 +301,11 @@
 
 ## モデル変換用
 
-- [convert_scripted.py](./convert_scripted.py)
+- [conv_scripted.py](./conv_scripted.py)
   JavaのDjLライブラリで読み込めるように，TorchScriptへ変換する。
 
   ```bash
-  python convert_scripted.py  \
+  python conv_scripted.py  \
     --model_file=checkpoint_best.pt \
     --model_script=script.pt \
     --encoder=encoder.pt \
