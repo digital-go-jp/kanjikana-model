@@ -66,6 +66,10 @@ class DictAsIsTest {
         assertThat(d.containsValueKey("やまだ", "ﾔﾏﾀﾞ"), is(true));
         assertThat(d.containsValueKey("ジョウ", "ジヨウ"), is(true));
         assertThat(d.containsValueKey("山田", "ヤマダ"), is(false));
+        assertThat(d.getValue("やまだ"), contains("やまだ", "ヤマダ"));
+        assertThat(d.getValue("ﾔﾏﾀﾞ"), contains("ﾔﾏﾀﾞ", "ヤマダ"));
+        assertThat(d.getValue("abc"), contains("abc", "ＡＢＣ"));
+        assertThat(d.getValue("山田").isEmpty(), is(true));
     }
 
     @Test

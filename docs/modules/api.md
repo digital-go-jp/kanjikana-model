@@ -160,7 +160,7 @@ HTTP ステータスについて、コントローラ内で返すエラー（`E0
 2. **キャッシュ**: `api/.djl.ai/` と `api/.cache/` を用意します。`Dockerfile` がこれらを `COPY` するため、存在しないと `docker build` が失敗すると考えられます（推測）。
 3. **起動**: リポジトリルートで README のとおり `docker build -t kanjikanaweb:latest api` と `docker run --rm --name kanjikanaweb -p 127.0.0.1:8080:8080 -it kanjikanaweb:latest` を実行します。`execute.ipynb` を使う場合は、`Dockerfile` を再生成したうえでイメージ名 `kanjikanaapi:<VER>` で起動します。別の日付の API JAR を使う場合は、`Dockerfile` の `COPY` を実際のファイル名に合わせます。
 4. **確認**: `curl 'http://127.0.0.1:8080/health'` を実行します。続いて、`curl -G 'http://127.0.0.1:8080/detail' --data-urlencode 'kanji=山田　太郎' --data-urlencode 'kana=ヤマダ　タロウ'` のように `/detail` を呼び出します。起動時にモデルをロードするため、初回の応答までに時間がかかります。
-5. **テスト（任意）**: core JAR をローカルリポジトリへ登録したうえで（`mvn -f core/pom.xml install -Dgroups=nodata` など）、`mvn -B -f api/pom.xml test -Dgroups=nodata` を実行します（実測。JDK 21 で 77 件、モデルが必要な 9 件はスキップ）。テストは、ステータスコード、Content-Type、JSON のキーと順序、エラーコード（E001・E002・E010・E100・E404・E500）、CORS を確認します。モデルの読み込みが必要な判定は、Mockito でモデルを差し替えて確認します。既存の `DetailControllerTest` は、モデルを読み込んでから入力を検査する実装のため、モデルがないと `E002` ではなく `E100` になり失敗します（実測）。`build.ipynb` はテストを `-Dmaven.test.skip=true` で省略しています。
+5. **テスト（任意）**: core JAR をローカルリポジトリへ登録したうえで（`mvn -f core/pom.xml install -Dgroups=nodata` など）、`mvn -B -f api/pom.xml test -Dgroups=nodata` を実行します。テストは、ステータスコード、Content-Type、JSON のキーと順序、エラーコード（E001・E002・E010・E100・E404・E500）、CORS を確認します。モデルの読み込みが必要な判定は、Mockito でモデルを差し替えて確認します。入力の必須チェックはモデル読込前に実施します。`build.ipynb` はテストを `-Dmaven.test.skip=true` で省略しています。
 6. **一括検証（任意）**: `api/` で `python exec.py --input <CSV>` を実行し、`out.txt.N` を集計します。集計用のスクリプトは本リポジトリにありません。
 
 ---

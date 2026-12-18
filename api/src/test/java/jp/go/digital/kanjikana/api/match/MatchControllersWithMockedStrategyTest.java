@@ -162,6 +162,7 @@ class MatchControllersWithMockedStrategyTest {
             mvc.perform(get(path).param("kanji", "").param("kana", ""))
                     .andExpect(status().isOk())
                     .andExpect(content().string(body("E001", "{}")));
+            mocked.verifyNoInteractions();
         }
         verifyNoInteractions(strategy);
     }
@@ -175,6 +176,7 @@ class MatchControllersWithMockedStrategyTest {
             mvc.perform(get(path).param("kanji", KANJI).param("debug", "1"))
                     .andExpect(status().isOk())
                     .andExpect(content().string(body("E002", "{}")));
+            mocked.verifyNoInteractions();
         }
         verifyNoInteractions(strategy);
     }

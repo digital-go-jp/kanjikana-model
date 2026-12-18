@@ -159,7 +159,7 @@ public abstract class AiModels {
     }
 
     private ZooModel<NDList, NDList> loadModelFromResource(String path) throws ModelException, IOException {
-        URL u = getClass().getResource(path);
+        URL u = AbstAiEngine.requireModelResource(getClass(), path);
         String url = u.getPath();
         //logger.debug("url;" + url); // file:/path/to/kanjikana/target/kanjikana-1.0.jar!/ai/encoder.pt
 

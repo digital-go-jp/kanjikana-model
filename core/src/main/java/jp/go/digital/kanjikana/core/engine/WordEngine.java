@@ -114,14 +114,13 @@ public class WordEngine extends  AbstEngine{
             return new ResultEngineParts(ResultEngineParts.Type.NOT_FOUND,kanji_part,kana_part,new ResultAttr(), this,null);
         }
 
-        if(kanji_part.length()>max_key_len || kana_part.length()>max_val_len){
-            return new ResultEngineParts(ResultEngineParts.Type.NOT_FOUND,kanji_part,kana_part,new ResultAttr(), this,null);
-        }
-
         ResultEngineParts result = check_dict(kanji_part, kana_part);
         result.setEngine(this);
         if(result.getType()== ResultEngineParts.Type.OK){
             return result;
+        }
+        if(kanji_part.length()>max_key_len || kana_part.length()>max_val_len){
+            return new ResultEngineParts(ResultEngineParts.Type.NOT_FOUND,kanji_part,kana_part,new ResultAttr(), this,null);
         }
         // ALPHABET check
         if(Foreigner.en_string_check(kanji_part)){

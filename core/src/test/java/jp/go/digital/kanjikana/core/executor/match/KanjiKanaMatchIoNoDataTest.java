@@ -2,14 +2,16 @@ package jp.go.digital.kanjikana.core.executor.match;
 
 import jp.go.digital.kanjikana.core.executor.Params;
 import jp.go.digital.kanjikana.core.executor.match.strategy.StrategyIF;
+import jp.go.digital.kanjikana.core.executor.match.strategy.impl.StrategyOnlyDict;
 import jp.go.digital.kanjikana.core.model.ModelData;
 import jp.go.digital.kanjikana.core.model.ModelIF;
 import jp.go.digital.kanjikana.core.model.ModelStatus;
 import jp.go.digital.kanjikana.core.utils.FileWriter;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.FileNotFoundException;
 import java.lang.reflect.Field;
@@ -86,7 +88,7 @@ class KanjiKanaMatchIoNoDataTest {
 
         List<String> res = Files.readAllLines(out, StandardCharsets.UTF_8);
         assertThat(res, hasSize(4));
-        assertThat(res.get(0), equalTo("id,kanji,kana,start_date,end_date"));
+        assertThat(res.get(0), equalTo("id,kanji,kana,ok,status,notes,start_date,end_date"));
         assertThat(res.get(1), matchesPattern("1,ヤマダ,ヤマダ,true,90,," + DATE + "," + DATE));
         assertThat(res.get(2), matchesPattern("2,ヤマダ,カワダ,false,0,," + DATE + "," + DATE));
         // 入力は Moji.normalize_basic で正規化されてからストラテジに渡る
@@ -126,7 +128,8 @@ class KanjiKanaMatchIoNoDataTest {
         Path out = dir.resolve("out.tsv");
         newRunner(params, lines, "kanji\tkana", out, new EqualsStrategy()).run();
         List<String> res = Files.readAllLines(out, StandardCharsets.UTF_8);
-        assertThat(res.get(1).startsWith("ヤマダ\tヤマダ\ttrue\t90\t,"), is(true));
+        assertThat(res.get(0), equalTo("kanji\tkana\tok\tstatus\tnotes\tstart_date\tend_date"));
+        assertThat(res.get(1), matchesPattern("ヤマダ\tヤマダ\ttrue\t90\t\t" + DATE + "\t" + DATE));
     }
 
     @Test
@@ -134,11 +137,10 @@ class KanjiKanaMatchIoNoDataTest {
         Params params = new Params("h", 0, 1, Params.Separator.CSV, List.of());
         Path out = dir.resolve("out.csv");
         newRunner(params, List.of(), "h", out, new EqualsStrategy()).run();
-        assertThat(Files.readAllLines(out, StandardCharsets.UTF_8), contains("h,start_date,end_date"));
+        assertThat(Files.readAllLines(out, StandardCharsets.UTF_8), contains("h,ok,status,notes,start_date,end_date"));
     }
 
     @Test
-    @Disabled("bug: ヘッダは「入力ヘッダ,start_date,end_date」だがデータ行は判定結果3列(ok,status,notes)が追加されるため列数が一致しない。TSVでも日付列は','区切り")
     void runnerHeaderColumnCountMatchesRows(@TempDir Path dir) throws Exception {
         List<String> lines = List.of("ヤマダ,ヤマダ");
         Params params = new Params("kanji,kana", 0, 1, Params.Separator.CSV, lines);
@@ -146,6 +148,25 @@ class KanjiKanaMatchIoNoDataTest {
         newRunner(params, lines, "kanji,kana", out, new EqualsStrategy()).run();
         List<String> res = Files.readAllLines(out, StandardCharsets.UTF_8);
         assertThat(res.get(0).split(",", -1).length, equalTo(res.get(1).split(",", -1).length));
+    }
+
+    @Test
+    void runnerWithNoHeaderDoesNotWriteNullHeader(@TempDir Path dir) throws Exception {
+        List<String> lines = List.of("ヤマダ,ヤマダ");
+        Params params = new Params(null, 0, 1, Params.Separator.CSV, lines);
+        Path out = dir.resolve("out.csv");
+        newRunner(params, lines, null, out, new EqualsStrategy()).run();
+        List<String> res = Files.readAllLines(out, StandardCharsets.UTF_8);
+        assertThat(res, hasSize(1));
+        assertThat(res.get(0), matchesPattern("ヤマダ,ヤマダ,true,90,," + DATE + "," + DATE));
+    }
+
+    @Test
+    void runnerWithEmptyHeaderlessInputCreatesEmptyFile(@TempDir Path dir) throws Exception {
+        Params params = new Params(null, 0, 1, Params.Separator.CSV, List.of());
+        Path out = dir.resolve("empty.csv");
+        newRunner(params, List.of(), null, out, new EqualsStrategy()).run();
+        assertThat(Files.readAllLines(out, StandardCharsets.UTF_8), hasSize(0));
     }
 
     @Test
@@ -171,6 +192,59 @@ class KanjiKanaMatchIoNoDataTest {
     }
 
     // ---- KanjiKanaMatchMain（辞書を読む前に終わる経路のみ） ----
+
+    @ParameterizedTest
+    @CsvSource({"5,4,3", "6,4,3", "4,2,2", "3,3,1", "3,1,1"})
+    void mainProcessesEveryPartition(int rows, int threads, int expectedFiles, @TempDir Path dir) throws Exception {
+        Field singleton = StrategyOnlyDict.class.getDeclaredField("sb");
+        singleton.setAccessible(true);
+        Object previous = singleton.get(null);
+        StrategyIF strategy = new StrategyIF() {
+            @Override
+            public boolean modelCheck(ModelData data, String kanji, String kana) {
+                boolean matches = kanji.equals(kana);
+                data.setStatus(matches ? ModelStatus.OK : ModelStatus.NG);
+                return matches;
+            }
+
+            @Override
+            public List<ModelIF> getModelList() {
+                return List.of();
+            }
+        };
+        Path in = dir.resolve("in.csv");
+        Path out = dir.resolve("out.csv");
+        List<String> input = new ArrayList<>();
+        input.add("id,kanji,kana");
+        for (int i = 0; i < rows; i++) {
+            input.add(i + ",ア,ア");
+        }
+        Files.write(in, input, StandardCharsets.UTF_8);
+        singleton.set(null, strategy);
+        try {
+            KanjiKanaMatchMain.main(new String[]{
+                    "--infile", in.toString(), "--outfile", out.toString(),
+                    "--kanji_idx", "1", "--kana_idx", "2",
+                    "--thread_num", Integer.toString(threads)});
+            List<String> output = new ArrayList<>();
+            boolean partitioned = threads > 1 && rows > threads;
+            for (int i = 0; i < expectedFiles; i++) {
+                Path file = partitioned ? dir.resolve("out.csv." + i) : out;
+                List<String> result = Files.readAllLines(file, StandardCharsets.UTF_8);
+                assertThat(result.get(0), equalTo("id,kanji,kana,ok,status,notes,start_date,end_date"));
+                output.addAll(result.subList(1, result.size()));
+            }
+            assertThat(output, hasSize(rows));
+            for (int i = 0; i < rows; i++) {
+                assertThat(output.get(i), matchesPattern(i + ",ア,ア,true,90,," + DATE + "," + DATE));
+            }
+            if (partitioned) {
+                assertThat(Files.exists(dir.resolve("out.csv." + expectedFiles)), is(false));
+            }
+        } finally {
+            singleton.set(null, previous);
+        }
+    }
 
     @Test
     void mainFailsForMissingInputFile(@TempDir Path dir) {

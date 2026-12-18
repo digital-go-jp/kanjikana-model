@@ -102,7 +102,6 @@ class MatchEndpointsContractTest {
     @ParameterizedTest
     @ValueSource(strings = {"/simple", "/detail", "/ai"})
     void missingKanjiReturnsE001(String path) throws Exception {
-        assumeTrue(ApiContractSupport.matchModelsAvailable(path), "辞書・モデル未配置のため入力検証まで到達しない");
         mvc.perform(get(path).param("kana", "ヤマダ　タロウ"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.response").value("E001"));
@@ -114,7 +113,6 @@ class MatchEndpointsContractTest {
     @ParameterizedTest
     @ValueSource(strings = {"/simple", "/detail", "/ai"})
     void missingKanaReturnsE002(String path) throws Exception {
-        assumeTrue(ApiContractSupport.matchModelsAvailable(path), "辞書・モデル未配置のため入力検証まで到達しない");
         mvc.perform(get(path).param("kanji", "山田　太郎"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.response").value("E002"));

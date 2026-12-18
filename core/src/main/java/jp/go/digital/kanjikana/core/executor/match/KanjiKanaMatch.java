@@ -52,6 +52,22 @@ public class KanjiKanaMatch {
     }
 
     /**
+     * 突合対象を検証する。漢字が未指定の場合を優先する。
+     * @param kanji 漢字姓名
+     * @param kana カナ姓名
+     * @return 入力が有効なら OK、未指定なら E001 または E002
+     */
+    public static Response validateInput(String kanji, String kana) {
+        if (kanji == null || kanji.isEmpty()) {
+            return Response.E001;
+        }
+        if (kana == null || kana.isEmpty()) {
+            return Response.E002;
+        }
+        return Response.OK;
+    }
+
+    /**
      * 漢字姓名とカナ姓名を与えて，一致しているかどうかを判定する。Web用の出力
      * @param kanji 漢字姓名
      * @param kana カナ姓名
@@ -59,14 +75,10 @@ public class KanjiKanaMatch {
      * @throws Exception 一般的なエラー
      */
     public Output exec(String kanji, String kana) throws Exception{
-        if(kanji==null || kanji.isEmpty()){
+        Response validation = validateInput(kanji, kana);
+        if (validation != Response.OK) {
             Output o = new Output();
-            o.response = Response.E001;
-            return o;
-        }
-        if(kana==null || kana.isEmpty()){
-            Output o = new Output();
-            o.response = Response.E002;
+            o.response = validation;
             return o;
         }
 

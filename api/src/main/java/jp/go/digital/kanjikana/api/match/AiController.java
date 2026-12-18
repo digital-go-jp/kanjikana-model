@@ -74,6 +74,12 @@ public class AiController {
 
         try {
             logger.debug("AiController;kanji="+kanji+",kana="+kana+",debug="+debug);
+            Response validation = KanjiKanaMatch.validateInput(kanji, kana);
+            if (validation != Response.OK) {
+                Output o = new Output();
+                o.response = validation;
+                return o;
+            }
             KanjiKanaMatch match = new KanjiKanaMatch(StrategyOnlyAi.newInstance());
             Output o =  match.exec(kanji, kana);
             if(debug.isEmpty()){

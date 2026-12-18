@@ -84,6 +84,23 @@ class SystemEndpointsContractTest {
     }
 
     @Test
+    void healthUses24HourClock() {
+        java.util.TimeZone original = java.util.TimeZone.getDefault();
+        java.time.ZonedDateTime utc = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC);
+        int utcMinutes = utc.getHour() * 60 + utc.getMinute();
+        int offsetMinutes = Math.floorMod(18 * 60 + 30 - utcMinutes + 720, 1440) - 720;
+        try {
+            java.util.TimeZone.setDefault(new java.util.SimpleTimeZone(offsetMinutes * 60_000, "test"));
+            jp.go.digital.kanjikana.core.executor.Output output =
+                    (jp.go.digital.kanjikana.core.executor.Output) new HealthController().health();
+            String date = (String) output.result.getAdditionalProperties().get("date");
+            org.junit.jupiter.api.Assertions.assertEquals("18", date.substring(11, 13));
+        } finally {
+            java.util.TimeZone.setDefault(original);
+        }
+    }
+
+    @Test
     void rootReturnsEmptyTextBody() throws Exception {
         mvc.perform(get("/"))
                 .andExpect(status().isOk())

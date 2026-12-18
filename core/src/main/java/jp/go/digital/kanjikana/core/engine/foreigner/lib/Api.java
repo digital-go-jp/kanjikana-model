@@ -166,7 +166,7 @@ public class Api {
     }
 
     private ResultAwase make_alignment(String ja, String en, ParamsForeigner params) throws Exception {
-        en = en.toLowerCase().replace(" ", "@");   // 英語綴
+        en = en.toLowerCase(java.util.Locale.ROOT).replace(" ", "@");   // 英語綴
         List<List<String>> ka = k2r(ja, true); // [[カタカナ, ローマ字], ...]
         ;
         return aligner.awase(ka, String.join("", ka.stream().map(x -> x.get(1)).collect(Collectors.toList())), en, params);

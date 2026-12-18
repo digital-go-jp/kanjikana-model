@@ -14,6 +14,6 @@ class OutputMakerTest {
     void keepsGenerationProbabilityInTheZeroToOneScale() throws Exception {
         Output output = OutputMaker.exec(List.of(new SearchResult("タナカ", 0.5)), OutputMaker.GenKey.KANA);
 
-        assertThat(output.result.getAdditionalProperties().get(OutputMaker.ADDITIONAL_KEY_PROB), equalTo(List.of(50)));
+        assertThat(output.result.getAdditionalProperties().get(OutputMaker.ADDITIONAL_KEY_PROB), equalTo(List.of(0.5)));
     }
 }

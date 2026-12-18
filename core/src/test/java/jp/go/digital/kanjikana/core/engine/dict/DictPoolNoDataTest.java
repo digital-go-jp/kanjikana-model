@@ -7,7 +7,6 @@ import jp.go.digital.kanjikana.core.engine.ResultAttr;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -121,6 +120,7 @@ class DictPoolNoDataTest {
         assertThat(DictPool.getMapKey("/dict/x.json", true), equalTo("/dict/x.json_true"));
         assertThat(DictPool.getMapKey("/dict/x.json", false), equalTo("/dict/x.json_false"));
         assertThat(DictPool.getMapKey("", false), equalTo("_false"));
+        assertThat(DictPool.getMapKey("/dict/x.json", true, 4), equalTo("/dict/x.json_true_4"));
     }
 
     // ---- DictPool.load(JsonNode, ...) ----
@@ -310,12 +310,12 @@ class DictPoolNoDataTest {
         Map<String, Map<String, Map<String, ResultAttr>>> pool = runDictPoolMain(dir);
         String stat = Resources.getProperty(Resources.PropKey.DIC_STATISTICS);
         assertThat(pool.size(), equalTo(10));
-        assertThat(pool, hasKey(DictPool.getMapKey(stat, true)));
-        assertThat(pool, hasKey(DictPool.getMapKey(Resources.getProperty(Resources.PropKey.DIC_ITAIJI), false)));
+        assertThat(pool, hasKey(DictPool.getMapKey(stat, true) + "_" + DictPoolMain.minFreq));
+        assertThat(pool, hasKey(DictPool.getMapKey(Resources.getProperty(Resources.PropKey.DIC_ITAIJI), false) + "_0"));
         // 統計辞書は最小頻度でフィルタされる
-        assertThat(pool.get(DictPool.getMapKey(stat, false)).get("山田").keySet(), contains("ヤマダ"));
+        assertThat(pool.get(DictPool.getMapKey(stat, false) + "_" + DictPoolMain.minFreq).get("山田").keySet(), contains("ヤマダ"));
         String rel = Resources.getProperty(Resources.PropKey.DIC_RELIABLE);
-        assertThat(pool.get(DictPool.getMapKey(rel, false)).get("山田").keySet(), containsInAnyOrder("ヤマダ", "ヤマタ"));
+        assertThat(pool.get(DictPool.getMapKey(rel, false) + "_0").get("山田").keySet(), containsInAnyOrder("ヤマダ", "ヤマタ"));
     }
 
     @Test
@@ -333,7 +333,6 @@ class DictPoolNoDataTest {
     }
 
     @Test
-    @Disabled("bug: DictPoolMain は「resource_normalized」をキーに保存するが、DictPool.load は「resource_normalized_minFreq」で引くため、事前生成した辞書プールがキャッシュとして一度も使われない")
     void dictPoolMainKeysMatchDictPoolLookupKeys(@TempDir Path dir) throws Exception {
         Map<String, Map<String, Map<String, ResultAttr>>> pool = runDictPoolMain(dir);
         String stat = Resources.getProperty(Resources.PropKey.DIC_STATISTICS);
@@ -341,5 +340,8 @@ class DictPoolNoDataTest {
         assertThat(pool.keySet(), hasItem(DictPool.getMapKey(stat, true) + "_" + minFreq));
         String rel = Resources.getProperty(Resources.PropKey.DIC_RELIABLE);
         assertThat(pool.keySet(), hasItem(DictPool.getMapKey(rel, true) + "_0"));
+        DictPool loaded = newPool(pool);
+        assertThat(loaded.load(stat, true, minFreq), sameInstance(pool.get(DictPool.getMapKey(stat, true) + "_" + minFreq)));
+        assertThat(loaded.load(rel, true, 0), sameInstance(pool.get(DictPool.getMapKey(rel, true) + "_0")));
     }
 }

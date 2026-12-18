@@ -77,6 +77,12 @@ public class DetailController {
 
         try {
 	        logger.debug("DetailController;kanji="+kanji+",kana="+kana);
+            Response validation = KanjiKanaMatch.validateInput(kanji, kana);
+            if (validation != Response.OK) {
+                Output o = new Output();
+                o.response = validation;
+                return o;
+            }
             KanjiKanaMatch match = new KanjiKanaMatch(StrategyEnsemble.newInstance());
             Output o = match.exec(kanji, kana);
             if(debug.isEmpty()){

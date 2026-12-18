@@ -32,6 +32,11 @@ import java.util.List;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.isEmptyOrNullString;
+import static org.hamcrest.Matchers.lessThanOrEqualTo;
+import static org.hamcrest.Matchers.not;
 
 public class GreedySearchTest {
     private static GreedySearch search ;
@@ -57,5 +62,16 @@ public class GreedySearchTest {
 
         assertThat( found, equalTo(true));
 
+    }
+
+    @Test
+    public void reverseModelGeneratesCandidate() throws Exception {
+        GreedySearch reverse = new GreedySearch(AiKanaKanjiEngine.newInstance());
+        List<SearchResult> results = reverse.run("ア");
+
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getPredict(), not(isEmptyOrNullString()));
+        assertThat(results.get(0).getProbability(), greaterThanOrEqualTo(0.0));
+        assertThat(results.get(0).getProbability(), lessThanOrEqualTo(1.0));
     }
 }

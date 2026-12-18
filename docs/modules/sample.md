@@ -114,7 +114,7 @@ python generate.py --test_file=../dataset/test.jsonl \
 `--test_file ../dataset/test.jsonl`、`--model_encoder` / `--model_decoder` / `--model_positional_encoding` / `--model_generator` / `--model_src_tok_emb` / `--model_tgt_tok_emb`（既定はいずれも `../training/model/*.pt`）、`--model_vocab_src` / `--model_vocab_tgt`（`../training/model/vocab_*.txt`）、`--model_params ../training/model/params.json`、`--out_file output.txt`、`--n_best 5`、`--beam_width 5`、`--max_len 100`、`--search_type greedy`（`greedy` / `beam`）、`--source_lang fra`、`--target_lang eng`。
 
 - `--model_script` も定義されていますが、`Main` では使っていません（事実）。
-- `--target_lang` の選択肢は `"eng"` と列挙型 `Lang.fra` で定義されており、文字列 `fra` を指定すると選択肢に一致しない可能性があります（推測）。既定値 `eng` で使う分には影響しません。
+- `--target_lang` には `eng` または `fra` を指定します。
 
 ### 5.3 実行方法（ノートブックの例。未検証）
 
@@ -134,13 +134,12 @@ java -Xmx4096M -Dlog4j.configurationFile=log4j2.xml \
 
 ### 5.4 単体テスト
 
-モデルファイルを使わずに実行できる単体テスト（`@Tag("nodata")`）が `src/test/java` にあります。対象は `WordIndex`、`Parameters`、`SearchParam`、`SearchResult`、`AbstSearch`、`Main` の引数解析と入出力、`AiModels` の異常系に加え、スタブのモデル（合成の遷移確率）を使った `GreedySearch` / `BeamSearch` の探索です（実測。JDK 21 で 58 件、既知の不具合を記録した `@Disabled` の 4 件はスキップ）。探索のテストは PyTorch のネイティブライブラリを使い、取得できない環境ではスキップします。学習済みモデルを使う推論は対象外です。
+モデルファイルを使わずに実行できる単体テスト（`@Tag("nodata")`）が `src/test/java` にあります。対象は `WordIndex`、`Parameters`、`SearchParam`、`SearchResult`、`AbstSearch`、`Main` の引数解析と入出力、`AiModels` の異常系に加え、スタブのモデル（合成の遷移確率）を使った `GreedySearch` / `BeamSearch` の探索です。探索のテストは PyTorch のネイティブライブラリを使い、取得できない環境ではスキップします。学習済みモデルを使う推論は対象外です。
 
 ```bash
 mvn -B -f sample/inference_java/pom.xml test -Dgroups=nodata
 ```
 
-- `--target_lang fra` が引数解析で拒否される不具合があり（`Main.java` の `choices` に enum の `Lang.fra` を渡しているため）、対応するテストは `@Disabled` にしています（事実）。
 
 ---
 

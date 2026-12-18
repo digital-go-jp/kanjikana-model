@@ -35,10 +35,12 @@ import org.apache.logging.log4j.Logger;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * CSVまたはTSVから氏名を読み込み、漢字カナ突合の結果を出力する。
@@ -102,11 +104,22 @@ public class KanjiKanaMatchMain {
             // https://java.keicode.com/lang/multithreading-executor.php
             // thread pool
             ExecutorService pool = Executors.newFixedThreadPool(thread_num);
-            for(int i=0;i<thread_num;i++){
-                Params params = new Params(header, kanji_idx,kana_idx,separator,newlines.get(i) );
-                pool.submit(new KanjiKanaMatchRunner(params,newlines.get(i), header,outfile+"."+i,  strategy));
+            try {
+                List<Future<?>> tasks = new ArrayList<>();
+                for(int i=0;i<newlines.size();i++){
+                    Params params = new Params(header, kanji_idx,kana_idx,separator,newlines.get(i) );
+                    tasks.add(pool.submit(new KanjiKanaMatchRunner(params,newlines.get(i), header,outfile+"."+i, strategy)));
+                }
+                for (Future<?> task : tasks) {
+                    task.get();
+                }
+            } catch (InterruptedException e) {
+                pool.shutdownNow();
+                Thread.currentThread().interrupt();
+                throw e;
+            } finally {
+                pool.shutdown();
             }
-            pool.shutdown();
         }else{
             Params params = new Params(header,kanji_idx,kana_idx,separator,lines );
             KanjiKanaMatchRunner ch = new KanjiKanaMatchRunner(params,lines, header,outfile, strategy);

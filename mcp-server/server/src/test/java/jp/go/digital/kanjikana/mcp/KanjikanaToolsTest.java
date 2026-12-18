@@ -10,8 +10,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -74,12 +72,14 @@ class KanjikanaToolsTest {
 
     @Test
     void matchToolsReturnErrorCodesForMissingInput() throws Exception {
-        assumeBasicStrategyAvailable();
-
         assertErrorOutput(tools.matchNameSimple("", "ヤマダ　タロウ", null), "E001");
         assertErrorOutput(tools.matchNameSimple(null, "ヤマダ　タロウ", false), "E001");
         assertErrorOutput(tools.matchNameSimple("山田　太郎", "", true), "E002");
         assertErrorOutput(tools.matchNameSimple("山田　太郎", null, null), "E002");
+        assertErrorOutput(tools.matchNameDetail("", "ヤマダ", false), "E001");
+        assertErrorOutput(tools.matchNameDetail("山田", "", false), "E002");
+        assertErrorOutput(tools.matchNameAi("", "ヤマダ", false), "E001");
+        assertErrorOutput(tools.matchNameAi("山田", "", false), "E002");
     }
 
     @Test
@@ -99,11 +99,8 @@ class KanjikanaToolsTest {
 
     private void assertMaxRejected(Function<Integer, String> call, int max) {
         assertThatThrownBy(() -> call.apply(max))
-                .isInstanceOf(RuntimeException.class)
-                .satisfies(e -> assertThat(causalChain(e))
-                        .anySatisfy(c -> assertThat(c)
-                                .isInstanceOf(IllegalArgumentException.class)
-                                .hasMessage(MAX_ERROR_MESSAGE)));
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(MAX_ERROR_MESSAGE);
     }
 
     private void assertErrorOutput(String text, String responseCode) throws Exception {
@@ -118,14 +115,6 @@ class KanjikanaToolsTest {
         assertThat(json.get("result").isObject()).isTrue();
         assertThat(json.get("result").has("status")).isTrue();
         assertThat(json.get("version").asText()).isNotBlank();
-    }
-
-    private static List<Throwable> causalChain(Throwable throwable) {
-        List<Throwable> chain = new ArrayList<>();
-        for (Throwable t = throwable; t != null && !chain.contains(t); t = t.getCause()) {
-            chain.add(t);
-        }
-        return chain;
     }
 
     /** 簡易モデル（辞書）を読み込めない環境では照合ツールのテストをスキップする。 */

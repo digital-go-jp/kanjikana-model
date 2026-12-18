@@ -327,7 +327,7 @@ class RomajiApi {
                         // table[out[-1][1]].split(//)[-1].downcase
                         String s0 = this.table.get(out.get(out.size() - 1).get(1));
                         String[] s1 = s0.split("");
-                        String s2 = s1[s1.length - 1].toLowerCase();
+                        String s2 = s1[s1.length - 1].toLowerCase(java.util.Locale.ROOT);
 
                         String[] t0 = this.table.get(list.get(i)).split("");
                         String t1 = t0[0];

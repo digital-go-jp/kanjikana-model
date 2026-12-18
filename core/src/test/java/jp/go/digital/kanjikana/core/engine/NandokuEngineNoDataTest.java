@@ -1,7 +1,6 @@
 package jp.go.digital.kanjikana.core.engine;
 
 import jp.go.digital.kanjikana.core.engine.dict.DictIF;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -152,7 +151,6 @@ class NandokuEngineNoDataTest {
     }
 
     @Test
-    @Disabled("bug: 1文字の漢字と空のカナを与えると、置き字処理で空テーブル同士が一致扱いとなり check が null を返す（期待は NOT_FOUND）")
     void emptyKanaWithSingleKanjiIsNotFound() throws Exception {
         ResultEngineParts r = engine(BASE).check("山", "");
         assertThat(r, notNullValue());
@@ -180,12 +178,39 @@ class NandokuEngineNoDataTest {
     }
 
     @Test
-    @Disabled("bug: 置き字を除いたテーブルの位置で、置き字を含む元の漢字列を substring しているため、2番目の部分が「川」になる（期待は「田」）")
     void okijiPartsReferToOriginalKanjiPositions() throws Exception {
         ResultEngineParts r = engine(BASE).check("山川田", "ヤマダ");
         assertThat(parts(r), contains("山:ヤマ", "田:ダ"));
         assertThat(r.getNextResult().getKanji_begin_idx(), equalTo(2));
         assertThat(r.getNextResult().getKanji_end_idx(), equalTo(3));
+    }
+
+    @Test
+    void okijiAtEitherEndPreservesPositions() throws Exception {
+        ResultEngineParts first = engine(BASE).check("川山田", "ヤマダ");
+        assertThat(parts(first), contains("山:ヤマ", "田:ダ"));
+        assertThat(first.getKanji_begin_idx(), equalTo(1));
+        ResultEngineParts last = engine(BASE).check("山田川", "ヤマダ");
+        assertThat(parts(last), contains("山:ヤマ", "田:ダ"));
+        assertThat(last.getNextResult().getKanji_end_idx(), equalTo(2));
+    }
+
+    @Test
+    void resultChainRetainsAllThreeParts() throws Exception {
+        MapDict dict = MapDict.of("synth", "山", "ヤマ", "田", "ダ", "川", "カワ");
+        ResultEngineParts r = engine(dict).check("山田川", "ヤマダカワ");
+        assertThat(parts(r), contains("山:ヤマ", "田:ダ", "川:カワ"));
+        assertThat(r.getNextResult().getNextResult().getPrevResult(), equalTo(r.getNextResult()));
+    }
+
+    @Test
+    void okijiWithinCompoundUsesTheRemainingCharactersForLookup() throws Exception {
+        MapDict dict = MapDict.of("synth", "山田", "ヤマダ");
+        ResultEngineParts r = engine(dict).check("山川田", "ヤマダ");
+        assertThat(r.getType(), equalTo(ResultEngineParts.Type.OK));
+        assertThat(parts(r), contains("山川田:ヤマダ"));
+        assertThat(r.getKanji_begin_idx(), equalTo(0));
+        assertThat(r.getKanji_end_idx(), equalTo(3));
     }
 
     @Test
@@ -335,7 +360,6 @@ class NandokuEngineNoDataTest {
     }
 
     @Test
-    @Disabled("bug: KanjiIdxKana.toString の kanji 位置にカナの開始・終了位置を出力している（デバッグログのみ影響）")
     void kanjiIdxKanaToStringShowsKanjiPositions() throws Exception {
         Object yomi = newYomi();
         Object kik = newInner("KanjiIdxKana",

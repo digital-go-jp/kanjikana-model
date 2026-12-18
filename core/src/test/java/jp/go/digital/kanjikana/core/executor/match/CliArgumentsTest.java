@@ -132,8 +132,7 @@ class CliArgumentsTest {
         Files.writeString(in, "ヤマダ,ヤマダ\nﾔﾏﾀﾞ,やまだ\n山田,ヤマダ\n", StandardCharsets.UTF_8);
         captureStdout(() -> ModelMain.main(new String[]{"--infile", in.toString(), "--outfile", out.toString(), "--model", "AsIsWordModel"}), null);
         List<String> lines = Files.readAllLines(out, StandardCharsets.UTF_8);
-        // 1行目はヘッダ行のため、データ行のみ確認する
-        assertThat(lines.subList(1, lines.size()), contains("ヤマダ,ヤマダ,true", "ﾔﾏﾀﾞ,やまだ,true", "山田,ヤマダ,false"));
+        assertThat(lines, contains("ヤマダ,ヤマダ,true", "ﾔﾏﾀﾞ,やまだ,true", "山田,ヤマダ,false"));
     }
 
     @Test
@@ -143,6 +142,6 @@ class CliArgumentsTest {
         Files.writeString(in, "kanji\tkana\nヤマダ\tヤマダ\n", StandardCharsets.UTF_8);
         captureStdout(() -> ModelMain.main(new String[]{"--infile", in.toString(), "--outfile", out.toString(),
                 "--model", "AsIsWordModel", "--sep", "tsv", "--has_header", "true"}), null);
-        assertThat(Files.readAllLines(out, StandardCharsets.UTF_8), contains("kanji\tkana,result", "ヤマダ\tヤマダ,true"));
+        assertThat(Files.readAllLines(out, StandardCharsets.UTF_8), contains("kanji\tkana\tresult", "ヤマダ\tヤマダ\ttrue"));
     }
 }

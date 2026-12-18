@@ -64,5 +64,8 @@ class KanjiKanaUtilTest {
         assertThat(KanjiKanaUtil.kanji_split("ＪＡＰＡＮ＿"), contains("ＪＡＰＡＮ"));
         assertThat(KanjiKanaUtil.kanji_split("＿日本"), contains("", "日本"));
         assertThat(KanjiKanaUtil.kanji_split("日本（"), contains("日本"));
+        assertThat(KanjiKanaUtil.kanji_split("日本［東京］"), contains("日本", "東京"));
+        assertThat(KanjiKanaUtil.kanji_split("日本［"), contains("日本［"));
+        assertThat(KanjiKanaUtil.kanji_split("日本［東京"), contains("日本［東京"));
     }
 }

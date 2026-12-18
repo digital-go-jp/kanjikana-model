@@ -45,6 +45,13 @@ public class WordIndexCharModelTest {
     }
 
     @Test
+    public void matchesSyntheticKanaBesideDictionaryKanji() throws Exception {
+        assertThat(model.run(new ModelData("ヺ漢", "ヺカン")).isOk(), equalTo(true));
+        assertThat(model.run(new ModelData("漢ヺ", "カンヺ")).isOk(), equalTo(true));
+        assertThat(model.run(new ModelData("ヺ漢", "ヺキン")).isOk(), equalTo(false));
+    }
+
+    @Test
     public void test1() throws Exception{
         ModelData modelData = model.run(new ModelData("山本隆行","ヤマモト　タカユキ"));
         assertThat(modelData.isOk(),equalTo(true));
