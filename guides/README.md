@@ -20,6 +20,7 @@
   - [二値分類の共通学習アルゴリズム](../train/training_bc.md)
   - [漢字氏名の二値分類](../train/training_j.md)
   - [アルファベット氏名の二値分類](../train/training_e.md)
+  - [学習済みモデルのファインチューニング](../train/finetuning.ipynb)
 - [学習・推論サンプル](../sample/README.md) — 翻訳用のサンプルデータセットと、Python・JavaのNotebook。
 
 ## 開発・履歴
