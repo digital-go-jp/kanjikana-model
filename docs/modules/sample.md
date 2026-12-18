@@ -134,7 +134,7 @@ java -Xmx4096M -Dlog4j.configurationFile=log4j2.xml \
 
 ### 5.4 単体テスト
 
-モデルファイルを使わずに実行できる単体テスト（`@Tag("nodata")`）が `src/test/java` にあります。対象は `WordIndex`、`Parameters`、`SearchParam`、`SearchResult`、`AbstSearch.toIndex`、`Main` の列挙型と引数解析です。DJL のエンジンやモデルを必要とする推論処理（`GreedySearch` / `BeamSearch` の `run` など）は対象外です。
+モデルファイルを使わずに実行できる単体テスト（`@Tag("nodata")`）が `src/test/java` にあります。対象は `WordIndex`、`Parameters`、`SearchParam`、`SearchResult`、`AbstSearch`、`Main` の引数解析と入出力、`AiModels` の異常系に加え、スタブのモデル（合成の遷移確率）を使った `GreedySearch` / `BeamSearch` の探索です（実測。JDK 21 で 58 件、既知の不具合を記録した `@Disabled` の 4 件はスキップ）。探索のテストは PyTorch のネイティブライブラリを使い、取得できない環境ではスキップします。学習済みモデルを使う推論は対象外です。
 
 ```bash
 mvn -B -f sample/inference_java/pom.xml test -Dgroups=nodata

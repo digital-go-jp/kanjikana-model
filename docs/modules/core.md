@@ -340,7 +340,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
   - `model.impl` の各モデル
   - `executor`（`OutputMakerTest`、`etc`、`generate`、`match`）
 - 実行コマンドは `cd core && mvn test` です。辞書と AI モデルが `src/main/resources/` にそろっていないと、既存テストの多くは失敗します（実測。JDK 21 で 402 件中 336 件）。期待値は辞書の中身に依存します。
-- 辞書・モデルなしで実行できるテストには `@Tag("nodata")` を付けています（13 クラス、118 件）。対象は文字の正規化（`Moji`）、氏名の分割、確率計算（`Probability`）、`ModelData`、出力 JSON（`Output`、`OutputMaker`）、入力の分割（`Params`）、ストラテジの流れ（スタブのモデルを使用）、CLI の引数、外国人モデルの文字列処理、辞書なしの `DictAsIs` などです。
+- 辞書・モデルなしで実行できるテストには `@Tag("nodata")` を付けています（実測。JDK 21 で 244 件、既知の不具合を記録した `@Disabled` など 8 件はスキップ）。対象は文字の正規化（`Moji`）、氏名の分割、確率計算（`Probability`）、`ModelData`、出力 JSON（`Output`、`OutputMaker`）、入力の分割（`Params`）、ストラテジの流れとアンサンブルの組み立て（スタブのモデルを使用）、モデル実装、CLI の引数と入出力、外国人モデルの文字列処理（`CharApi` を含む）、合成 JSON による辞書の読み込み（`DictPool`、`AbstDict`）、合成辞書による難読判定（`NandokuEngine`）、AI の探索パラメータとキャッシュなどです。AI 推論本体と配布辞書の読み込みは対象外です。
   ```bash
   mvn -B -f core/pom.xml test -Dgroups=nodata
   ```
