@@ -1,7 +1,7 @@
 # 内部仕様
 
-開発者向けの仕様です。利用者から見える仕様は [EXTERNAL_SPEC.md](EXTERNAL_SPEC.md)、各モデルのアルゴリズムは [MODEL.md](MODEL.md) を参照してください。
-クラス単位の網羅的な仕様は [SPECIFICATION.md](SPECIFICATION.md) と [kanjikana_diagrams.md](kanjikana_diagrams.md)（Mermaid 図）にあります。モジュールごとの詳細は [modules/core.md](modules/core.md)、[modules/api.md](modules/api.md)、[modules/mcp.md](modules/mcp.md)、[modules/dict.md](modules/dict.md)、[modules/train.md](modules/train.md) にあります。
+開発者向けの仕様です。利用者から見える仕様は [EXTERNAL_SPEC.md](EXTERNAL_SPEC.md)、各モデルのアルゴリズムは [MODEL.md](../design/MODEL.md) を参照してください。
+クラス単位の網羅的な仕様は [SPECIFICATION.md](SPECIFICATION.md) と [kanjikana_diagrams.md](../design/kanjikana_diagrams.md)（Mermaid 図）にあります。モジュールごとの詳細は [modules/core.md](../modules/core.md)、[modules/api.md](../modules/api.md)、[modules/mcp.md](../modules/mcp.md)、[modules/dict.md](../modules/dict.md)、[modules/train.md](../modules/train.md) にあります。
 本書は、公開リポジトリの版 `2.0o`（`o` は公開できるデータだけで作った OSS 版を表します）のコードに照らして、全体を俯瞰できるように整理したものです。
 
 ## 1. 構成
@@ -10,11 +10,11 @@
 
 | モジュール | 技術 | 成果物 |
 |-----------|------|--------|
-| [core](../core) | Java 25（LTS）、Maven、DJL 0.26.0（PyTorch エンジン）、Jackson、Log4j2、argparse4j、ICU4J | `kanjikana_core-<版>-<日付>-jar-with-dependencies.jar` |
-| [api](../api) | Java 25、Spring Boot 3.5.16。core の JAR をローカル Maven リポジトリに登録して参照 | `kanjikana_api-<版>-<日付>-jar-with-dependencies.jar`、Docker イメージ |
-| [mcp-server](../mcp-server) | Spring Boot 4.0.0、Spring AI 2.0.0（MCP Server）。core の JAR を `system` スコープで同梱 | `kanjikana-mcp-server-1.0.0.jar` |
-| [dict](../dict) | Python 3.11、Jupyter | `dict/data/data.<版>/*.json` |
-| [train](../train) | Python 3.11、PyTorch | `train/model/…` の AI モデル（`.pt`、語彙、パラメータ） |
+| [core](../../core) | Java 25（LTS）、Maven、DJL 0.26.0（PyTorch エンジン）、Jackson、Log4j2、argparse4j、ICU4J | `kanjikana_core-<版>-<日付>-jar-with-dependencies.jar` |
+| [api](../../api) | Java 25、Spring Boot 3.5.16。core の JAR をローカル Maven リポジトリに登録して参照 | `kanjikana_api-<版>-<日付>-jar-with-dependencies.jar`、Docker イメージ |
+| [mcp-server](../../mcp-server) | Spring Boot 4.0.0、Spring AI 2.0.0（MCP Server）。core の JAR を `system` スコープで同梱 | `kanjikana-mcp-server-1.0.0.jar` |
+| [dict](../../dict) | Python 3.11、Jupyter | `dict/data/data.<版>/*.json` |
+| [train](../../train) | Python 3.11、PyTorch | `train/model/…` の AI モデル（`.pt`、語彙、パラメータ） |
 
 core は `jp.go.digital.kanjikana.core` 以下に次のパッケージを持ちます。
 
@@ -211,7 +211,7 @@ AI の入力は異体字辞書で置換した漢字を使います（`I` 接頭�
 | 辞書 | 形式 |
 |------|------|
 | 姓名・単漢字（reliable、unreliable、tankanji） | `{漢字: {カナ: {"dics": [由来…]}}}` |
-| 異体字 | `{異体字: {代表字: {"dics": [由来…]}}}`。異体字は多対 1。代表字の選び方は [modules/dict.md](modules/dict.md) の 7 章を参照 |
+| 異体字 | `{異体字: {代表字: {"dics": [由来…]}}}`。異体字は多対 1。代表字の選び方は [modules/dict.md](../modules/dict.md) の 7 章を参照 |
 | 統計 | `{漢字: {カナ: {"freq": 出現数, "dics": ["statistics"]}}}` |
 
 姓名辞書の漢字は、異体字辞書で代表字に置換して登録します。たとえば `渡邊` と `渡辺` はどちらも `渡辺` として 1 つにまとまります。
@@ -224,7 +224,7 @@ AI の入力は異体字辞書で置換した漢字を使います（`I` 接頭�
 
 ### 6.4 作成
 
-辞書は [../dict](../dict) のノートブックで作ります。全体の流れは次のとおりです（詳細は [modules/dict.md](modules/dict.md)、[dict/README.md](../dict/README.md)）。
+辞書は [../dict](../../dict) のノートブックで作ります。全体の流れは次のとおりです（詳細は [modules/dict.md](../modules/dict.md)、[dict/README.md](../../dict/README.md)）。
 
 ```text
 dictionary.ipynb  OSS 辞書と Wikipedia を取得・抽出   → oss_o.json、tankanji_o.json、itaiji_o.json、seimei_o.json
@@ -238,7 +238,7 @@ merge.ipynb       reliable / unreliable などを配置   → data/data.2.0o/*_2
 
 ## 7. 設定
 
-設定のひな形は [../core/kanjikana.properties](../core/kanjikana.properties) です。ビルド用ノートブック [../core/build.ipynb](../core/build.ipynb) が `${project.version}` を版に置き換えて `core/src/main/resources/kanjikana.properties` に書き出します。
+設定のひな形は [../core/kanjikana.properties](../../core/kanjikana.properties) です。ビルド用ノートブック [../core/build.ipynb](../../core/build.ipynb) が `${project.version}` を版に置き換えて `core/src/main/resources/kanjikana.properties` に書き出します。
 `Resources` は**クラスパス上のリソースとして読み込む**ため、変更するには JAR の再作成が必要です。
 
 | キー | 既定 | 内容 |
@@ -285,14 +285,14 @@ Git で管理しているのは `foreigner/ja_en.dic` だけです。辞書と A
 
 | 作業 | 方法 |
 |------|------|
-| core のビルド | [../core/build.ipynb](../core/build.ipynb)。リソース配置、`pom.xml.template` から `pom.xml` を生成、`mvn clean compile assembly:single`、`DictPoolMain` で `.dat` を作成して再ビルド、`core/lib/` へ移動（[modules/core.md](modules/core.md) の 5 章） |
-| core の実行例 | [../core/execute.ipynb](../core/execute.ipynb)、[../core/run.sh](../core/run.sh) |
-| API のビルド | [../api/build.ipynb](../api/build.ipynb)。core の JAR を `mvn install:install-file` でローカル Maven リポジトリに登録し、`pom.xml.template` から `pom.xml` を生成してビルド |
-| API の起動 | [../api/execute.ipynb](../api/execute.ipynb)。`Dockerfile.template` から `Dockerfile` を生成し、`docker build` と `docker run -p 127.0.0.1:8080:8080` を実行。イメージは Amazon Linux 2023、Amazon Corretto 25、`-Xmx8192M`（[api/README.md](../api/README.md)） |
-| MCP サーバ | [mcp-server/README.md](../mcp-server/README.md)、[modules/mcp.md](modules/mcp.md) |
-| Javadoc | `mvn javadoc:javadoc`（core は [../core/execute.ipynb](../core/execute.ipynb)、api は [../api/build.ipynb](../api/build.ipynb) で実行） |
-| 辞書の更新 | [../dict](../dict) のノートブックを実行し、版のディレクトリへ出力（6.4） |
-| モデルの更改 | [../train](../train) で学習し、[conv_scripted.py](../train/conv_scripted.py) で TorchScript に変換（[modules/train.md](modules/train.md)） |
+| core のビルド | [../core/build.ipynb](../../core/build.ipynb)。リソース配置、`pom.xml.template` から `pom.xml` を生成、`mvn clean compile assembly:single`、`DictPoolMain` で `.dat` を作成して再ビルド、`core/lib/` へ移動（[modules/core.md](../modules/core.md) の 5 章） |
+| core の実行例 | [../core/execute.ipynb](../../core/execute.ipynb)、[../core/run.sh](../../core/run.sh) |
+| API のビルド | [../api/build.ipynb](../../api/build.ipynb)。core の JAR を `mvn install:install-file` でローカル Maven リポジトリに登録し、`pom.xml.template` から `pom.xml` を生成してビルド |
+| API の起動 | [../api/execute.ipynb](../../api/execute.ipynb)。`Dockerfile.template` から `Dockerfile` を生成し、`docker build` と `docker run -p 127.0.0.1:8080:8080` を実行。イメージは Amazon Linux 2023、Amazon Corretto 25、`-Xmx8192M`（[api/README.md](../../api/README.md)） |
+| MCP サーバ | [mcp-server/README.md](../../mcp-server/README.md)、[modules/mcp.md](../modules/mcp.md) |
+| Javadoc | `mvn javadoc:javadoc`（core は [../core/execute.ipynb](../../core/execute.ipynb)、api は [../api/build.ipynb](../../api/build.ipynb) で実行） |
+| 辞書の更新 | [../dict](../../dict) のノートブックを実行し、版のディレクトリへ出力（6.4） |
+| モデルの更改 | [../train](../../train) で学習し、[conv_scripted.py](../../train/conv_scripted.py) で TorchScript に変換（[modules/train.md](../modules/train.md)） |
 
 リリースには CycloneDX 形式の SBOM を添付します。SBOM はライセンスの記録と脆弱性のトラッキングに使います。タグのソースから `cyclonedx-bom` で、ソース全体の SBOM とリンクされるモジュールの SBOM を生成します。
 
@@ -305,7 +305,7 @@ Git で管理しているのは `foreigner/ja_en.dic` だけです。辞書と A
 | 入力の検証 | `kanji`、`kana` の空チェックと、推計の候補数（1〜10）の範囲チェックのみ。長さや文字種の上限はない。外部公開時はゲートウェイ側で長さを制限する |
 | 認証・認可 | api、mcp-server ともにない。api は `docker run` で、mcp-server は `server.address=127.0.0.1` で、ループバックにだけ公開する。外部公開には認証・認可、TLS、レート制限を別途設計する |
 | CORS | api の各 Controller は `@CrossOrigin` で全オリジンを許可する。外部公開時は許可するオリジンを限定する |
-| ログ | api の Controller は `logger.debug` で `kanji` と `kana`（個人情報）を出力し、[api/conf/log4j2.xml](../api/conf/log4j2.xml) の root レベルは `debug`。本番のログレベルは `debug` にしない。`notes` にも氏名が入る |
+| ログ | api の Controller は `logger.debug` で `kanji` と `kana`（個人情報）を出力し、[api/conf/log4j2.xml](../../api/conf/log4j2.xml) の root レベルは `debug`。本番のログレベルは `debug` にしない。`notes` にも氏名が入る |
 | デバッグ用エンドポイント | api の `/debug` は意図的に例外を発生させる。本番では公開しない |
 | 外部通信 | core は外部へ通信しない。ただし DJL が初回に PyTorch のネイティブライブラリを `~/.djl.ai` にダウンロードする。閉域では事前に取得する |
 | ファイルの扱い | 辞書の作成でダウンロードしたアーカイブを展開する。展開先のパスとサイズを確認する |
@@ -324,4 +324,4 @@ Git で管理しているのは `foreigner/ja_en.dic` だけです。辞書と A
 | `StrategyEnsemble` のコメントに「Classify を追加」とあるが、構成は `StrategyOnlyAi`（内部で分類・生成を切り替え）。分類のみの構成は `StrategyClassifyEnsemble` | `StrategyEnsemble` |
 | `IAiClassify*Model` が `AiGenerate*Model` を継承しており、クラス名と継承元が合っていない（エンジンは分類用を使う） | `model.impl` |
 | 詳細モデルの根拠に出る `rank:…;Probability:…` で、1 を超える値が出ることがある（実行時の観測。原因は未特定） | `AiGenerateWordEngine` が出力する備考 |
-| [core/execute.ipynb](../core/execute.ipynb) の引数説明が古い（存在しない引数・ストラテジ名を記載）。正しい引数は [core/README.md](../core/README.md) を参照 | `core/execute.ipynb` |
+| [core/execute.ipynb](../../core/execute.ipynb) の引数説明が古い（存在しない引数・ストラテジ名を記載）。正しい引数は [core/README.md](../../core/README.md) を参照 | `core/execute.ipynb` |

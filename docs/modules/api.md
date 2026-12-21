@@ -2,8 +2,8 @@
 
 `api/` は、`core` モジュール（`kanjikana_core`）を組み込んだ Spring Boot アプリケーションです。漢字姓名とカナ姓名の一致判定と、漢字・カナの候補生成を HTTP の GET API として提供します。
 
-- 対外仕様の全体像: [../EXTERNAL_SPEC.md](../EXTERNAL_SPEC.md)
-- 内部構造: [../INTERNAL_SPEC.md](../INTERNAL_SPEC.md)
+- 対外仕様の全体像: [../EXTERNAL_SPEC.md](../specifications/EXTERNAL_SPEC.md)
+- 内部構造: [../INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md)
 - 初回手順: [../QUICKSTART.md](../QUICKSTART.md)
 - モジュール README: [../../api/README.md](../../api/README.md)
 - 関連モジュール: [core.md](core.md)（判定・生成ロジック）、[mcp.md](mcp.md)（MCP 版）
@@ -176,7 +176,7 @@ HTTP ステータスについて、コントローラ内で返すエラー（`E0
 | `KanjiController` のログ | `kana` の値を `kanji=` というラベルで debug ログに出力しています。 |
 | `build.ipynb` の JAR 移動 | `mv` 元のファイル名はローカル日付 `TODAY` で組み立てますが、JAR 名の日付は `maven.build.timestamp` です。Maven のこの値は UTC のため、JST の 0〜9 時に実行すると日付がずれて `mv` が失敗する可能性があります（推測）。 |
 | `Dockerfile` | Git 管理下の生成物で、`execute.ipynb` を実行すると上書きされます。 |
-| API 仕様書 | 本リポジトリには API 仕様書の草案はありません。対外仕様は [../EXTERNAL_SPEC.md](../EXTERNAL_SPEC.md) と、公開サービスのサポートサイトを参照してください。 |
+| API 仕様書 | 本リポジトリには API 仕様書の草案はありません。対外仕様は [../EXTERNAL_SPEC.md](../specifications/EXTERNAL_SPEC.md) と、公開サービスのサポートサイトを参照してください。 |
 
 ---
 

@@ -4,7 +4,7 @@
 
 - モジュール README: [../../mcp-server/README.md](../../mcp-server/README.md)
 - 開発メモ: [../../mcp-server/.github/copilot-instructions.md](../../mcp-server/.github/copilot-instructions.md)
-- 関連: [api.md](api.md)（REST 版）、[core.md](core.md)、[../EXTERNAL_SPEC.md](../EXTERNAL_SPEC.md)、[../INTERNAL_SPEC.md](../INTERNAL_SPEC.md)
+- 関連: [api.md](api.md)（REST 版）、[core.md](core.md)、[../EXTERNAL_SPEC.md](../specifications/EXTERNAL_SPEC.md)、[../INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md)
 
 > 本書は 2026-12-18 時点のソースを静的に読んで作成しました。以下では、ソースで確認した内容を **事実**、ソースからの推定を **推測**、実行して確かめていない手順を **未検証** と記します。`mvn package`、サーバ、クライアントはいずれも実行していないため、ビルド・起動手順はすべて**未検証**です。
 

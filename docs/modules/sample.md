@@ -3,7 +3,7 @@
 `sample/` は、Transformer による系列変換モデルを PyTorch で学習し、Python（PyTorch）と Java（DJL）で推論するまでの流れを示す**教材用サンプル**です。漢字カナモデル本体ではなく、英仏翻訳データ（Eng-Fra）を題材にしています。本体（`core/`・`train/`）のビルド対象には含まれません。
 
 - ディレクトリ README: [../../sample/README.md](../../sample/README.md)
-- 関連: [train.md](train.md)（本体の学習）、[core.md](core.md)（本体の Java 推論）、[../MODEL.md](../MODEL.md)
+- 関連: [train.md](train.md)（本体の学習）、[core.md](core.md)（本体の Java 推論）、[../MODEL.md](../design/MODEL.md)
 
 > 本書はリポジトリ内のファイルを読んで作成しました。ソースで確認した内容を **事実**、ソースからの推定を **推測**、実行して確かめていない手順を **未検証** と記します。記載した実行方法は本書作成時に実行していないため、すべて**未検証**です。
 

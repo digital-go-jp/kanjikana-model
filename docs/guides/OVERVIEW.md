@@ -1,6 +1,6 @@
 # 概要
 
-[ドキュメント目次](README.md)
+[ドキュメント目次](../README.md)
 
 ## 目的
 
@@ -23,11 +23,11 @@
 
 | 形態 | 内容 | 場所 |
 |------|------|------|
-| Java ライブラリ / コマンドライン | 突合・推計をファイル入出力のバッチで実行する JAR | [core/](../core/README.md) |
-| REST API サーバ | Spring Boot で上記ライブラリを包んだ HTTP API（`/simple` `/detail` `/ai` `/kana` `/kanji`） | [api/](../api/README.md) |
-| MCP サーバ | Spring AI による Streamable HTTP 形式の MCP サーバ。core を直接呼び出します | [mcp-server/](../mcp-server/README.md) |
+| Java ライブラリ / コマンドライン | 突合・推計をファイル入出力のバッチで実行する JAR | [core/](../../core/README.md) |
+| REST API サーバ | Spring Boot で上記ライブラリを包んだ HTTP API（`/simple` `/detail` `/ai` `/kana` `/kanji`） | [api/](../../api/README.md) |
+| MCP サーバ | Spring AI による Streamable HTTP 形式の MCP サーバ。core を直接呼び出します | [mcp-server/](../../mcp-server/README.md) |
 
-配布 JAR（辞書・学習済みモデル同梱）は[氏名突合支援サービスサポートサイト](https://kktg.digital.go.jp/support/index.html)の「リソース」で入手できます。最初の手順は [QUICKSTART.md](QUICKSTART.md) を参照してください。
+配布 JAR（辞書・学習済みモデル同梱）は[氏名突合支援サービスサポートサイト](https://kktg.digital.go.jp/support/index.html)の「リソース」で入手できます。最初の手順は [QUICKSTART.md](../QUICKSTART.md) を参照してください。
 
 ## 全体像
 
@@ -58,14 +58,14 @@ flowchart LR
 - **簡易モデル**: 信頼度の高い辞書、外国人モデル、難読名モデルだけで判定します。高速です。
 - **詳細モデル**: 簡易モデルで不一致だったものについて、辞書・統計・AI の 3 グループで再判定し、その確率の平均で決めます。時間がかかります。
 
-詳細は [INTERNAL_SPEC.md](INTERNAL_SPEC.md) と [MODEL.md](MODEL.md) を参照してください。
+詳細は [INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md) と [MODEL.md](../design/MODEL.md) を参照してください。
 
 ## 前提と制約
 
 - 入力は全角が前提です。姓と名の間は全角スペースで区切ります。
 - 外国人名はアルファベットのみの氏名として扱います。
 - 統計モデルは、OSS 版では統計データを含めないため実質的に働きません（サポートサイトの記載）。
-- 判定は確率的で、誤判定を含みます。評価結果は [MODEL.md](MODEL.md) の「評価」を参照してください。
+- 判定は確率的で、誤判定を含みます。評価結果は [MODEL.md](../design/MODEL.md) の「評価」を参照してください。
 - 必要メモリは辞書・モデル資材に依存します。実行例では JVM ヒープ 8 GB（`-Xmx8192M`）を指定しています。
 
 ## バージョン
@@ -80,15 +80,15 @@ flowchart LR
 | 1.9o（2026/02） | 辞書更新、AI モデルの再計算 |
 | 2.0o（2026/09） | 辞書更新、AI モデルの再計算、AI の 2 値分類モデルの追加、MCP サーバの追加 |
 
-変更履歴は [CHANGES.md](../CHANGES.md) を参照してください。
+変更履歴は [CHANGES.md](../../CHANGES.md) を参照してください。
 
 ## リポジトリの地図
 
 | ディレクトリ | 内容 |
 |--------------|------|
-| [core/](../core) | 突合・推計の Java 実装、ビルド・実行用ノートブック（[詳細](modules/core.md)） |
-| [api/](../api) | Spring Boot の REST API と Docker 定義（[詳細](modules/api.md)） |
-| [dict/](../dict) | 辞書の作成ノートブックとスクリプト（[詳細](modules/dict.md)） |
-| [train/](../train) | AI モデルの学習・変換ノートブックとスクリプト（[詳細](modules/train.md)） |
-| [sample/](../sample) | 学習・推論サンプル（Java、Python）（[詳細](modules/sample.md)） |
-| [mcp-server/](../mcp-server) | Spring AI の MCP サーバとクライアントサンプル（[詳細](modules/mcp.md)） |
+| [core/](../../core) | 突合・推計の Java 実装、ビルド・実行用ノートブック（[詳細](../modules/core.md)） |
+| [api/](../../api) | Spring Boot の REST API と Docker 定義（[詳細](../modules/api.md)） |
+| [dict/](../../dict) | 辞書の作成ノートブックとスクリプト（[詳細](../modules/dict.md)） |
+| [train/](../../train) | AI モデルの学習・変換ノートブックとスクリプト（[詳細](../modules/train.md)） |
+| [sample/](../../sample) | 学習・推論サンプル（Java、Python）（[詳細](../modules/sample.md)） |
+| [mcp-server/](../../mcp-server) | Spring AI の MCP サーバとクライアントサンプル（[詳細](../modules/mcp.md)） |

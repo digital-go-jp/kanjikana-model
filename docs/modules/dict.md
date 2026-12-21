@@ -3,7 +3,7 @@
 `dict/` は、漢字（またはアルファベット）とカナの対応を集めた辞書 JSON を作るノートブックとスクリプトの置き場です。
 作った辞書は Java の `core/` がルールベースの判定に使い、`train/` が AI モデルの学習データにも使います。
 
-関連文書: [../../dict/README.md](../../dict/README.md)（辞書作成の手順とスクリプトの説明）、[../INTERNAL_SPEC.md](../INTERNAL_SPEC.md)（内部仕様。辞書の使われ方）、[../MODEL.md](../MODEL.md)、[core.md](core.md)、[train.md](train.md)。
+関連文書: [../../dict/README.md](../../dict/README.md)（辞書作成の手順とスクリプトの説明）、[../INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md)（内部仕様。辞書の使われ方）、[../MODEL.md](../design/MODEL.md)、[core.md](core.md)、[train.md](train.md)。
 
 > この文書はリポジトリのコードとノートブックのセルを読んで書きました。**ノートブックは実行していません**。手順はすべて「未検証」です。
 > 「事実」はコード・ファイルから読み取れる内容、「推測」はコードから確定できない解釈です。
@@ -153,7 +153,7 @@ core は次の形式を読めます（`DictPool.load`、事実）。OSS 版で�
 2. [../../core/kanjikana.properties](../../core/kanjikana.properties) の `DIC_RELIABLE=/dict/reliable_${project.version}.json` などで読み込み先を指定します。`build.ipynb` は `${project.version}` を版に置き換えて `core/src/main/resources/kanjikana.properties` に書き出します（事実）。
 3. `build.ipynb` は jar を作った後、`DictPoolMain`（`core/src/main/java/jp/go/digital/kanjikana/core/engine/dict/DictPoolMain.java`）で 5 辞書を正規化あり・なしの両方で読み込み、`ObjectOutputStream` で `src/main/resources/dict_<版>.dat`（`DIC_POOL=/dict_${project.version}.dat`）に保存して、jar を作り直します（事実）。統計辞書だけは `DIC_STATISTICS_MINFREQ` で絞り込みます。
 4. 実行時は `DictPool` が `DIC_POOL` をクラスパスから読み込み、プールにない辞書はクラスパスの JSON から読みます。プールのキーは `<リソース>_<正規化>_<最小頻度>` です。旧形式のプールは `DictPoolMain` で再生成してください。
-5. 読み込むクラスは `core/src/main/java/jp/go/digital/kanjikana/core/engine/dict/impl/` の `DictReliable`、`DictUnReliable`、`DictItaiji`、`DictTankanji`、`DictStatistics` と、その `Normalized` 版です（ほかに `DictAsIs`、`DictItaijiDummy`）。判定での使われ方は [../INTERNAL_SPEC.md](../INTERNAL_SPEC.md) と [core.md](core.md) を参照してください。
+5. 読み込むクラスは `core/src/main/java/jp/go/digital/kanjikana/core/engine/dict/impl/` の `DictReliable`、`DictUnReliable`、`DictItaiji`、`DictTankanji`、`DictStatistics` と、その `Normalized` 版です（ほかに `DictAsIs`、`DictItaijiDummy`）。判定での使われ方は [../INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md) と [core.md](core.md) を参照してください。
 
 ## 9. train での利用（事実）
 

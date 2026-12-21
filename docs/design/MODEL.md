@@ -1,7 +1,7 @@
 # モデルの説明
 
 氏名漢字カナ突合モデル（OSS 版 2.0o）を構成する各モデルの考え方とアルゴリズムです。
-実装上の位置づけは [INTERNAL_SPEC.md](INTERNAL_SPEC.md)、クラス単位の説明は [modules/core.md](modules/core.md) を参照してください。
+実装上の位置づけは [INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md)、クラス単位の説明は [modules/core.md](../modules/core.md) を参照してください。
 
 ## 1. モデルの全体像
 
@@ -15,7 +15,7 @@
 | AI モデル（2 値分類） | Transformer が「漢字＿カナ」が正しいペアかを分類 | 低い | 詳細モデル |
 
 簡易モデル（ストラテジ `BASIC`）は、信頼度の高い辞書、外国人モデル、難読名モデルを順に使い、最初に一致したところで判定します。
-詳細モデル（`ENSEMBLE` など）は、簡易モデルで不一致だったものに対し、有効な辞書、統計、AI のグループの確率を平均し、0.5 以上を一致とします。ストラテジの構成は [modules/core.md](modules/core.md) の 3.4 節にあります。
+詳細モデル（`ENSEMBLE` など）は、簡易モデルで不一致だったものに対し、有効な辞書、統計、AI のグループの確率を平均し、0.5 以上を一致とします。ストラテジの構成は [modules/core.md](../modules/core.md) の 3.4 節にあります。
 
 氏名の判定は、次の 2 つの粒度で行います。
 
@@ -37,7 +37,7 @@
 | 単漢字辞書（`tankanji`） | 漢字 1 文字とその読み。姓名辞書で当たらなかった部分を補う |
 | 異体字辞書（`itaiji`） | `邊`→`辺` のような異体字と代表字の対応 |
 
-データの出典は次のとおりです。利用にあたり、各データのライセンスを確認してください（[../README.md](../README.md)、[modules/dict.md](modules/dict.md) の 10 章）。
+データの出典は次のとおりです。利用にあたり、各データのライセンスを確認してください（[../README.md](../../README.md)、[modules/dict.md](../modules/dict.md) の 10 章）。
 
 | 区分 | 出典 |
 |------|------|
@@ -46,12 +46,12 @@
 | 異体字 | 東京大学東洋文化研究所（東文研）の異体字リスト、Mozc、SKK |
 | Web | Wikipedia 日本語版 |
 
-辞書の作り方は [modules/dict.md](modules/dict.md) と [../dict/README.md](../dict/README.md) を参照してください。
+辞書の作り方は [modules/dict.md](../modules/dict.md) と [../dict/README.md](../../dict/README.md) を参照してください。
 
 ### 2.3 異体字の扱い
 
-異体字辞書は、複数の異体字を 1 つの代表字にまとめる多対 1 の辞書です。代表字は、学年別配当漢字や JIS 水準をもとに選びます（選び方の詳細は [modules/dict.md](modules/dict.md) の 7 章）。
-姓名辞書の漢字は、あらかじめ代表字に置換して登録します（[../dict/replace.ipynb](../dict/replace.ipynb)）。判定時も入力の漢字を代表字に置換してから照合します。これにより、異体字ごとの照合の繰り返しをなくし、高速化しています。
+異体字辞書は、複数の異体字を 1 つの代表字にまとめる多対 1 の辞書です。代表字は、学年別配当漢字や JIS 水準をもとに選びます（選び方の詳細は [modules/dict.md](../modules/dict.md) の 7 章）。
+姓名辞書の漢字は、あらかじめ代表字に置換して登録します（[../dict/replace.ipynb](../../dict/replace.ipynb)）。判定時も入力の漢字を代表字に置換してから照合します。これにより、異体字ごとの照合の繰り返しをなくし、高速化しています。
 
 例: `渡邉` と `渡邊` は、どちらも `渡辺` に置換して `ワタナベ` と照合します。
 
@@ -80,7 +80,7 @@
 2. カタカナを正規化します（`Romaji.k2k`）。
 3. カタカナをローマ字化し、動的計画法（`Dp`）でアルファベットとの対応づけ（アライン）を行います。
 4. 母音・子音の種別、湧出、省略などのパターンで対応の妥当性を調べます。
-5. 7 桁の判定コードを作ります。末尾が `0` なら一致です（桁の意味は [EXTERNAL_SPEC.md](EXTERNAL_SPEC.md) の 3.4 節）。
+5. 7 桁の判定コードを作ります。末尾が `0` なら一致です（桁の意味は [EXTERNAL_SPEC.md](../specifications/EXTERNAL_SPEC.md) の 3.4 節）。
 
 元の順序で一致しないときは、アルファベット側の単語の順序を入れ替えて再判定します。単語数が 4 未満のときだけ、すべての順列を試します。
 
@@ -117,25 +117,25 @@
 
 大量の氏名データから、単語単位の漢字とカナのペアが何組あるかを集計した辞書（統計辞書）を使います。元データに誤りが混じりうるため、信頼度の低いモデルとして詳細モデルでだけ使います。
 
-出現数は `DictProbs` で確率に変換します。`DIC_STATISTICS_MINFREQ`（既定 4）以下を 0、`DIC_STATISTICS_MAXFREQ`（既定 103）以上を 1 とし、その間を線形に写像します。`MINFREQ` 未満のペアは読み込み時に捨てます（設定値は [../core/kanjikana.properties](../core/kanjikana.properties)）。
+出現数は `DictProbs` で確率に変換します。`DIC_STATISTICS_MINFREQ`（既定 4）以下を 0、`DIC_STATISTICS_MAXFREQ`（既定 103）以上を 1 とし、その間を線形に写像します。`MINFREQ` 未満のペアは読み込み時に捨てます（設定値は [../core/kanjikana.properties](../../core/kanjikana.properties)）。
 
-OSS 版の辞書作成手順（[../dict/statistics.ipynb](../dict/statistics.ipynb)）は空の統計辞書を作るため、統計モデルは無効とされ、詳細モデルの平均には含まれません。
+OSS 版の辞書作成手順（[../dict/statistics.ipynb](../../dict/statistics.ipynb)）は空の統計辞書を作るため、統計モデルは無効とされ、詳細モデルの平均には含まれません。
 
 ## 6. AI モデル
 
-AI モデルは Python（PyTorch）で学習し、TorchScript に変換して、Java の DJL で読み込んで推論します。学習手順の詳細は [modules/train.md](modules/train.md) を参照してください。
+AI モデルは Python（PyTorch）で学習し、TorchScript に変換して、Java の DJL で読み込んで推論します。学習手順の詳細は [modules/train.md](../modules/train.md) を参照してください。
 
 ### 6.1 生成モデル（漢字→カナ、カナ→漢字）
 
 | 項目 | 内容 |
 |------|------|
-| 構造 | Transformer の Seq2Seq（エンコーダ・デコーダ）。[../train/transformer_model.py](../train/transformer_model.py) |
+| 構造 | Transformer の Seq2Seq（エンコーダ・デコーダ）。[../train/transformer_model.py](../../train/transformer_model.py) |
 | 入出力 | 文字単位に分割して学習。漢字・アルファベット→カナ、カナ→漢字・アルファベットの 2 モデル |
-| 学習データ | 高信頼度辞書と単漢字辞書のペア、ひらがな・カタカナの対応（[../train/dataset.ipynb](../train/dataset.ipynb)） |
+| 学習データ | 高信頼度辞書と単漢字辞書のペア、ひらがな・カタカナの対応（[../train/dataset.ipynb](../../train/dataset.ipynb)） |
 | 損失 | 交差エントロピー（`<pad>` は無視） |
 | 推論 | ビームサーチで上位 `n` 件の候補と確率を得る |
 
-学習ノートブック（[../train/training.ipynb](../train/training.ipynb)、[../train/training_r.ipynb](../train/training_r.ipynb)）の主なハイパーパラメータは次のとおりです。
+学習ノートブック（[../train/training.ipynb](../../train/training.ipynb)、[../train/training_r.ipynb](../../train/training_r.ipynb)）の主なハイパーパラメータは次のとおりです。
 
 | 項目 | 値 |
 |------|-----|
@@ -148,7 +148,7 @@ AI モデルは Python（PyTorch）で学習し、TorchScript に変換して、
 | `batch_size` | 64 |
 | `num_epochs` | 100（`earlystop_patient` = 3） |
 
-学習に使ったパラメータは、モデルと一緒に `params_<版>.json` に保存されます。アルゴリズムの詳細は [../train/training_gen.md](../train/training_gen.md) にあります。
+学習に使ったパラメータは、モデルと一緒に `params_<版>.json` に保存されます。アルゴリズムの詳細は [../train/training_gen.md](../../train/training_gen.md) にあります。
 
 用途は次のとおりです。
 
@@ -157,7 +157,7 @@ AI モデルは Python（PyTorch）で学習し、TorchScript に変換して、
 | 漢字→カナ | 突合（候補に入力のカナが入るか）、カタカナ推計 |
 | カナ→漢字 | 漢字推計 |
 
-突合では、漢字を入力して上位 `AI_PM_NBEST` 件（既定 5）を生成し、正規化後に入力のカナと一致する候補があればエンジンの部分判定を一致とします。確率はその候補の生成確率で、含まれないときは 0 です（`AiGenerateWordEngine`）。モデル全体では部分ごとの確率の積が 0.5 以上の場合に一致とするため、各部分に候補があっても全体では不一致となる場合があります（[core の確率と status の計算](modules/core.md#37-確率と-status-の計算)）。
+突合では、漢字を入力して上位 `AI_PM_NBEST` 件（既定 5）を生成し、正規化後に入力のカナと一致する候補があればエンジンの部分判定を一致とします。確率はその候補の生成確率で、含まれないときは 0 です（`AiGenerateWordEngine`）。モデル全体では部分ごとの確率の積が 0.5 以上の場合に一致とするため、各部分に候補があっても全体では不一致となる場合があります（[core の確率と status の計算](../modules/core.md#37-確率と-status-の計算)）。
 
 ### 6.2 2 値分類モデル
 
@@ -172,7 +172,7 @@ AI モデルは Python（PyTorch）で学習し、TorchScript に変換して、
 | モデル | 日本人用（`ai_j`）と外国人用（`ai_e`）の 2 つ |
 | 使い分け | `AiClassifyWordEngine` / `AiClassifyCharEngine` は、英字のみの氏名なら `ai_e`、それ以外なら `ai_j` を使う。詳細モデル（`ENSEMBLE`）の AI グループは、英字のみなら分類モデル（`ai_e`）、それ以外は生成モデルを使う。分類モデルだけを使う詳細モデルは `CLASSIFY_ENSEMBLE` |
 
-学習の設定は、学習ノートブック（[../train/training_j.ipynb](../train/training_j.ipynb)、[../train/training_e.ipynb](../train/training_e.ipynb)）の値です。
+学習の設定は、学習ノートブック（[../train/training_j.ipynb](../../train/training_j.ipynb)、[../train/training_e.ipynb](../../train/training_e.ipynb)）の値です。
 
 | 項目 | 値 |
 |------|-----|
@@ -188,33 +188,33 @@ AI モデルは Python（PyTorch）で学習し、TorchScript に変換して、
 
 負例は 2 段階で作ります。
 
-1. データセット作成時（[../train/dataset_j.ipynb](../train/dataset_j.ipynb)、[../train/dataset_e.ipynb](../train/dataset_e.ipynb)）に、正例のカナをランダムなカナ、長さ違い、1 文字置換、濁点・拗音などの微修正に置き換えた負例を作ります。外国人用の学習データには、CMUdict をカナ化したものとヘボン式ローマ字表も加えます。
+1. データセット作成時（[../train/dataset_j.ipynb](../../train/dataset_j.ipynb)、[../train/dataset_e.ipynb](../../train/dataset_e.ipynb)）に、正例のカナをランダムなカナ、長さ違い、1 文字置換、濁点・拗音などの微修正に置き換えた負例を作ります。外国人用の学習データには、CMUdict をカナ化したものとヘボン式ローマ字表も加えます。
 2. 学習中に、正例ごとに誤ったカナの候補を `hardK` 個作り、学習中のモデルが最も正例らしいと判定した候補を hard negative として加えます（`use_hard_negative`、`make_hard_negatives_batch`）。
 
-詳細は [../train/training_bc.md](../train/training_bc.md)、[../train/training_j.md](../train/training_j.md)、[../train/training_e.md](../train/training_e.md) にあります。
+詳細は [../train/training_bc.md](../../train/training_bc.md)、[../train/training_j.md](../../train/training_j.md)、[../train/training_e.md](../../train/training_e.md) にあります。
 
 ### 6.3 学習と変換
 
 | 作業 | ノートブック・スクリプト |
 |------|--------------------------|
-| 生成モデルのデータ準備 | [../train/dataset.ipynb](../train/dataset.ipynb) |
-| 漢字→カナの学習 | [../train/training.ipynb](../train/training.ipynb) |
-| カナ→漢字の学習 | [../train/training_r.ipynb](../train/training_r.ipynb) |
-| 2 値分類のデータ準備 | [../train/dataset_j.ipynb](../train/dataset_j.ipynb)（外国人用は [../train/dataset_e.ipynb](../train/dataset_e.ipynb)） |
-| 2 値分類の学習 | [../train/training_j.ipynb](../train/training_j.ipynb)（外国人用は [../train/training_e.ipynb](../train/training_e.ipynb)） |
-| TorchScript への変換 | 生成モデルは [../train/conv_scripted.py](../train/conv_scripted.py)（学習ノートブックから実行）、2 値分類は各学習ノートブックの末尾 |
-| core への組み込み | [../core/build.ipynb](../core/build.ipynb) |
-| 推論の確認 | [../sample/README.md](../sample/README.md)（[modules/sample.md](modules/sample.md)） |
+| 生成モデルのデータ準備 | [../train/dataset.ipynb](../../train/dataset.ipynb) |
+| 漢字→カナの学習 | [../train/training.ipynb](../../train/training.ipynb) |
+| カナ→漢字の学習 | [../train/training_r.ipynb](../../train/training_r.ipynb) |
+| 2 値分類のデータ準備 | [../train/dataset_j.ipynb](../../train/dataset_j.ipynb)（外国人用は [../train/dataset_e.ipynb](../../train/dataset_e.ipynb)） |
+| 2 値分類の学習 | [../train/training_j.ipynb](../../train/training_j.ipynb)（外国人用は [../train/training_e.ipynb](../../train/training_e.ipynb)） |
+| TorchScript への変換 | 生成モデルは [../train/conv_scripted.py](../../train/conv_scripted.py)（学習ノートブックから実行）、2 値分類は各学習ノートブックの末尾 |
+| core への組み込み | [../core/build.ipynb](../../core/build.ipynb) |
+| 推論の確認 | [../sample/README.md](../../sample/README.md)（[modules/sample.md](../modules/sample.md)） |
 
-学習データ（`train/dataset`、`train/dataset3`）、ログ、モデルは Git の管理外です。実行時の注意点は [modules/train.md](modules/train.md) にあります。
+学習データ（`train/dataset`、`train/dataset3`）、ログ、モデルは Git の管理外です。実行時の注意点は [modules/train.md](../modules/train.md) にあります。
 
 ### 6.4 ファインチューニング
 
-配布されている学習済みの生成モデルを、別途用意した学習データで再学習する例が [../train/finetuning.ipynb](../train/finetuning.ipynb) にあります。現在のリポジトリのままでは動かない箇所があります（[modules/train.md](modules/train.md) の 6.3 節）。
+配布されている学習済みの生成モデルを、別途用意した学習データで再学習する例が [../train/finetuning.ipynb](../../train/finetuning.ipynb) にあります。現在のリポジトリのままでは動かない箇所があります（[modules/train.md](../modules/train.md) の 6.3 節）。
 
 ## 7. 評価の方法
 
-ストラテジやモデルごとの精度は、正解付きの入力ファイルを用意して次の CLI で測れます（[modules/core.md](modules/core.md)）。
+ストラテジやモデルごとの精度は、正解付きの入力ファイルを用意して次の CLI で測れます（[modules/core.md](../modules/core.md)）。
 
 | 目的 | 方法 |
 |------|------|

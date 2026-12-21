@@ -3,7 +3,7 @@
 `train/` は、漢字（外国人はアルファベット）氏名とカナ氏名の対応を学習する AI モデルを作るノートブックとスクリプトの置き場です。
 作ったモデルは TorchScript に変換し、Java の `core/` が DJL で読み込みます。
 
-関連文書: [../MODEL.md](../MODEL.md)（判定モデル全体）、[../INTERNAL_SPEC.md](../INTERNAL_SPEC.md)（内部仕様）、[../QUICKSTART.md](../QUICKSTART.md)、[core.md](core.md)（モデルを読み込む側）、[dict.md](dict.md)（学習データの元になる辞書）。
+関連文書: [../MODEL.md](../design/MODEL.md)（判定モデル全体）、[../INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md)（内部仕様）、[../QUICKSTART.md](../QUICKSTART.md)、[core.md](core.md)（モデルを読み込む側）、[dict.md](dict.md)（学習データの元になる辞書）。
 `train/` 内の説明は [../../train/README.md](../../train/README.md)（スクリプトの使い方）、[training_gen.md](../../train/training_gen.md)（生成モデルのアルゴリズム）、[training_bc.md](../../train/training_bc.md)（2 値分類の学習ループ）、[training_j.md](../../train/training_j.md) / [training_e.md](../../train/training_e.md)（2 値分類の日本人用 / 外国人用）にあります。
 
 > この文書はリポジトリのコードを読んで書きました。**ノートブックやスクリプトは実行していません**。手順はすべて「未検証」です。
@@ -208,7 +208,7 @@ flowchart LR
 |------|------|
 | [../../requirements.txt](../../requirements.txt) | beautifulsoup4、ipykernel、lxml、mojimoji、numpy、pandas、regex、requests、torch、tokenizers、tensorboard、matplotlib、arviz、seaborn、Cython、jaconv（版の指定なし） |
 | ノートブック内で追加するもの | `pip install arpakana`（`dataset_e.ipynb`）、`wget`（同） |
-| Python | 3.11 を想定（[../INTERNAL_SPEC.md](../INTERNAL_SPEC.md)） |
+| Python | 3.11 を想定（[../INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md)） |
 
 `requirements.txt` に Jupyter 本体は含まれません。ノートブックを開く環境（VS Code、JupyterLab など）は別途用意してください（推測）。
 
