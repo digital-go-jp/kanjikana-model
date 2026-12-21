@@ -17,7 +17,9 @@ vocab_src.txt
 vocab_tgt.txt
 
 javadoc
-docs
+docs/Archive/*
+!docs/Archive/INDEX.md
+!docs/Archive/wikipedia-extraction-notes.md
 resources
 input.txt
 *.log
@@ -30,3 +32,5 @@ OLD
 
 
 web-log
+
+benchmark

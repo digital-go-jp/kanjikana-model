@@ -49,7 +49,7 @@ public class HealthController {
 
         Output o = new Output();
         o.result.setAdditionalProperty(OutputMaker.ADDITIONAL_KEY_STATUS, StatusGen.OK);
-        DateFormat df = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss.SSS z");
+        DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS z");
         o.result.setAdditionalProperty("date",df.format(new Date()));
         return o;
     }

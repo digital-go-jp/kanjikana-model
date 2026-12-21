@@ -24,9 +24,9 @@
 
 package jp.go.digital.kanjikana.core.model.impl;
 
-import jp.go.digital.kanjikana.core.engine.dict.impl.DictReliableNormalized;
-import jp.go.digital.kanjikana.core.model.ModelStatus;
 import jp.go.digital.kanjikana.core.engine.CharEngine;
+import jp.go.digital.kanjikana.core.engine.dict.impl.DictAsIsNormalized;
+import jp.go.digital.kanjikana.core.engine.dict.impl.DictReliableNormalized;
 import jp.go.digital.kanjikana.core.engine.dict.impl.DictUnReliableNormalized;
 import jp.go.digital.kanjikana.core.engine.dict.impl.DictTankanjiNormalized;
 import jp.go.digital.kanjikana.core.model.ModelData;
@@ -47,7 +47,7 @@ import java.util.Arrays;
 public final class IDictCharModel extends DictCharModel {
 
     public IDictCharModel() throws Exception{
-        super(new CharEngine(Arrays.asList(DictReliableNormalized.newInstance(), DictUnReliableNormalized.newInstance(), DictTankanjiNormalized.newInstance()),true));
+        super(new CharEngine(Arrays.asList(DictReliableNormalized.newInstance(), DictUnReliableNormalized.newInstance(), DictTankanjiNormalized.newInstance(), DictAsIsNormalized.newInstance()),true));
     }
 
     @Override
@@ -59,7 +59,7 @@ public final class IDictCharModel extends DictCharModel {
             return modelData;
         }*/
         ModelData md =  super.run(kanji_item,kana_item,modelData);
-        md.setModel(this.getClass());
+        md.setModel(this);
         return md;
     }
 }

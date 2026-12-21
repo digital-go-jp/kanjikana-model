@@ -40,10 +40,9 @@ class NandokuCharModel extends AbstCharModel {
 
     @Override
     public ModelData run(String kanji_item, String kana_item, ModelData modelData) throws Exception {
+        modelData.setModel(this);
         modelData = exec(trim(kanji_item), trim(kana_item), modelData);
-        modelData.setModel(this.getClass());
         setStatus(modelData);
-        modelData.setModel(this.getClass());
         return modelData;
     }
 

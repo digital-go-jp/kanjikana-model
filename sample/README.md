@@ -1,5 +1,6 @@
 # AIモデルサンプル
 
+[ドキュメント目次](../docs/README.md)
 
 AIモデル(Transformer)モデルを，PyTorchで学習し，Python及びJavaのDJLライブラリを利用して推計するサンプル。
 各ディレクトリの説明については，次のとおりである。
@@ -34,6 +35,8 @@ trainingで学習したモデルを用いて，PythonのPyTorchライブラリ�
 実行結果の詳細については，[inference.ipynb](./inference_py/inference.ipynb)を参照のこと
 
 ## inference_java
+
+ビルドと実行には JDK 25（LTS）が必要である。
 
 trainingで学習したモデルを用いて，JavaのDjlライブラリを持ちて推論を行うプログラム。DJL内部では，PyTorchライブラリを使用している。
 DJLは，内部で使用しているPytorchライブラリのバージョンを実行する環境で動作するPytorchのバージョンと合わせる必要があるので，[Djl](https://djl.ai/engines/pytorch/pytorch-engine/)のバージョンを適宜変更する日宇町がある。

@@ -1,0 +1,54 @@
+name: Java tests
+
+on:
+  push:
+    branches: [v2.0o]
+    paths:
+      - 'core/**'
+      - 'api/**'
+      - 'mcp-server/**'
+      - 'sample/inference_java/**'
+      - '.github/workflows/java-tests.yml'
+  pull_request:
+    paths:
+      - 'core/**'
+      - 'api/**'
+      - 'mcp-server/**'
+      - 'sample/inference_java/**'
+      - '.github/workflows/java-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      # Dictionaries and AI models are not in this repository, so only tests tagged "nodata" run here.
+      - name: core benchmark tests
+        run: python3 -m unittest discover -s core -p 'test_benchmark.py' -v
+
+      - name: core (test and install)
+        run: mvn -B -f core/pom.xml install -Dgroups=nodata
+
+      - name: Place core JAR for mcp-server
+        run: |
+          mkdir -p core/lib
+          cp core/target/kanjikana_core-2.0o-*-jar-with-dependencies.jar core/lib/kanjikana_core-2.0o-20260929-jar-with-dependencies.jar
+
+      - name: api
+        run: mvn -B -f api/pom.xml verify -Dgroups=nodata
+
+      - name: mcp-server
+        run: mvn -B -f mcp-server/pom.xml verify -Dgroups=nodata
+
+      - name: sample/inference_java
+        run: mvn -B -f sample/inference_java/pom.xml verify -Dgroups=nodata

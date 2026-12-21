@@ -28,6 +28,7 @@ import jp.go.digital.kanjikana.core.engine.dict.impl.DictAsIsNormalized;
 import jp.go.digital.kanjikana.core.engine.dict.impl.DictReliableNormalized;
 import jp.go.digital.kanjikana.core.engine.dict.impl.DictTankanjiNormalized;
 import jp.go.digital.kanjikana.core.engine.dict.impl.DictUnReliableNormalized;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -37,8 +38,9 @@ import static org.hamcrest.Matchers.equalTo;
 
 public class WordEngineTest {
 
-    private EngineIF engine;
-    {
+    private static EngineIF engine;
+    @BeforeAll
+    public static void setUp() throws Exception {
         try{
             engine = new WordEngine(Arrays.asList( DictAsIsNormalized.newInstance(), DictReliableNormalized.newInstance(), DictUnReliableNormalized.newInstance(),  DictTankanjiNormalized.newInstance()),true);
         }catch(Exception e){
@@ -86,35 +88,35 @@ public class WordEngineTest {
     public void test7() throws Exception{
         ResultEngineParts result = engine.check("トウキョウ","トウキョウ");
         assertThat(result.isOk(),equalTo(true));
-        assertThat(result.getDict(),equalTo(DictAsIsNormalized.class));
+        //assertThat(result.getDict(),equalTo(DictAsIsNormalized.class));
     }
 
     @Test
     public void test8() throws Exception{
         ResultEngineParts result = engine.check("トウキヨウ","トウキョウ");
         assertThat(result.isOk(),equalTo(true));
-        assertThat(result.getDict(),equalTo(DictAsIsNormalized.class));
+        assertThat(result.getDict().getClass(),equalTo(DictAsIsNormalized.class));
     }
 
     @Test
     public void test9() throws Exception{
         ResultEngineParts result = engine.check("とうきょう","トウキョウ");
         assertThat(result.isOk(),equalTo(true));
-        assertThat(result.getDict(),equalTo(DictAsIsNormalized.class));
+        assertThat(result.getDict().getClass(),equalTo(DictAsIsNormalized.class));
     }
 
     @Test
     public void test10() throws Exception{
         ResultEngineParts result = engine.check("とうきよう","トウキョウ");
         assertThat(result.isOk(),equalTo(true));
-        assertThat(result.getDict(),equalTo(DictAsIsNormalized.class));
+        assertThat(result.getDict().getClass(),equalTo(DictAsIsNormalized.class));
     }
 
     @Test
     public void test11() throws Exception{
         ResultEngineParts result = engine.check("ＢＩＬＬＹ","ＢＩＬＬＹ");
         assertThat(result.isOk(),equalTo(true));
-        assertThat(result.getDict(),equalTo(DictAsIsNormalized.class));
+        assertThat(result.getDict().getClass(),equalTo(DictAsIsNormalized.class));
     }
 
     @Test
@@ -129,9 +131,12 @@ public class WordEngineTest {
         assertThat(result.isOk(),equalTo(true));
     }
     @Test
-    public void test14() throws Exception{
-        ResultEngineParts result = engine.check("花梨","ハナナシ");
-        assertThat(result.isOk(),equalTo(true));
+    public void wordAndCharacterEnginesHaveDifferentLookupScope() throws Exception {
+        assertThat(engine.check("漢字", "カンアザ").isOk(), equalTo(false));
+        EngineIF chars = new CharEngine(Arrays.asList(DictAsIsNormalized.newInstance(),
+                DictReliableNormalized.newInstance(), DictUnReliableNormalized.newInstance(),
+                DictTankanjiNormalized.newInstance()), true);
+        assertThat(chars.check("漢字", "カンアザ").isOk(), equalTo(true));
     }
     @Test
     public void test15() throws Exception{

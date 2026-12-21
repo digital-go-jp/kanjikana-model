@@ -4,7 +4,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.2</version>
+        <version>3.5.16</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
@@ -14,9 +14,10 @@
 
     <description>Kanji Kana API</description>
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <java.version>25</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+       <maven.build.timestamp.format>yyyyMMdd</maven.build.timestamp.format>
+
     </properties>
 
     <dependencies>
@@ -25,14 +26,12 @@
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
-            <version>6.1.0-M2</version>
             <scope>provided</scope>
         </dependency>
         <!-- https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-logging -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-logging</artifactId>
-            <version>3.3.1</version>
         </dependency>
 
 
@@ -40,38 +39,32 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-log4j2</artifactId>
-            <version>3.2.5</version>
         </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
-            <version>3.2.2</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.springframework.data/spring-data-commons -->
         <dependency>
             <groupId>org.springframework.data</groupId>
             <artifactId>spring-data-commons</artifactId>
-            <version>3.1.8</version>
         </dependency>
         <!-- https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-thymeleaf -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
-            <version>3.2.5</version>
         </dependency>
         <!-- https://mvnrepository.com/artifact/org.slf4j/slf4j-api -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
-            <version>2.0.13</version>
         </dependency>
         <!-- https://mvnrepository.com/artifact/org.slf4j/slf4j-reload4j -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-reload4j</artifactId>
-            <version>2.0.13</version>
             <scope>test</scope>
         </dependency>
 
@@ -79,7 +72,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
-            <version>3.3.1</version>
             <scope>test</scope>
         </dependency>
 
@@ -95,6 +87,10 @@
             <groupId>jp.go.digital.kanjikana</groupId>
             <artifactId>kanjikana_core</artifactId>
             <version>VER</version>
+ <!--
+            <scope>system</scope>
+            <systemPath>${project.basedir}/lib/kanjikana_core-VER-jar-with-dependencies.jar</systemPath>
+-->
         </dependency>
 
 
@@ -131,7 +127,7 @@
             </plugin>
             -->
 
-
+            <!--
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-install-plugin</artifactId>
@@ -140,7 +136,7 @@
                         <id>install-external</id>
                         <phase>clean</phase>
                         <configuration>
-                            <file>${basedir}/../core/lib/kanjikana_core-VER-jar-with-dependencies.jar</file>
+                            <file>${basedir}/lib/kanjikana_core-VER-jar-with-dependencies.jar</file>
                             <groupId>jp.go.digital.kanjikana</groupId>
                             <artifactId>kanjikana_core</artifactId>
                             <version>VER</version>
@@ -153,7 +149,8 @@
                     </execution>
                 </executions>
             </plugin>
-
+            -->
+            
             <!-- any other plugins -->
             <plugin>
                 <artifactId>maven-assembly-plugin</artifactId>
@@ -178,5 +175,6 @@
                 </configuration>
             </plugin>
         </plugins>
+        <finalName>${project.artifactId}-${project.version}-${maven.build.timestamp}</finalName>
     </build>
 </project>

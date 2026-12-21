@@ -3,15 +3,11 @@ package jp.go.digital.kanjikana.core.engine;
 import jp.go.digital.kanjikana.core.engine.dict.DictIF;
 import jp.go.digital.kanjikana.core.engine.dict.impl.DictItaiji;
 import jp.go.digital.kanjikana.core.engine.dict.impl.DictItaijiDummy;
-import jp.go.digital.kanjikana.core.engine.dict.impl.DictReliableNormalized;
-import jp.go.digital.kanjikana.core.engine.dict.impl.DictTankanjiNormalized;
 import jp.go.digital.kanjikana.core.utils.Moji;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.checkerframework.checker.units.qual.A;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -158,7 +154,7 @@ public class NandokuEngine extends AbstEngine{
         }
         @Override
         public String toString(){
-            return "kanji;["+kana_begin_idx+","+kana_end_idx+"],kana;["+kana_begin_idx+","+kana_end_idx+"],yomi;"+yomi.toString();
+            return "kanji;["+kanji_begin_idx+","+kanji_end_idx+"],kana;["+kana_begin_idx+","+kana_end_idx+"],yomi;"+yomi.toString();
         }
         private Yomi getYomi(){
             return yomi;
@@ -367,24 +363,15 @@ public class NandokuEngine extends AbstEngine{
             String kanji_omit=kanji_part.substring(0,i)+kanji_part.substring(i+1,kanji_part.length());
             result = new ArrayList<>();
 
-            int jdx=0;
-            table_omit=new YomiList[kanji_omit.length()][kanji_omit.length()];
-            for(int j=0;j<table.length;j++){
-                if(i==j){
-                    continue;
+            table_omit=initTable(kanji_omit);
+            if(search(table_omit,0,kana_part,0,result,true) && !result.isEmpty()) { // マッチした
+                List<KanjiIdxKana> originalPositions = new ArrayList<>();
+                for (KanjiIdxKana part : result) {
+                    int begin = part.kanji_begin_idx >= i ? part.kanji_begin_idx + 1 : part.kanji_begin_idx;
+                    int end = part.kanji_end_idx > i ? part.kanji_end_idx + 1 : part.kanji_end_idx;
+                    originalPositions.add(new KanjiIdxKana(begin, end, part.yomi, part.kana_begin_idx, part.kana_end_idx));
                 }
-                int kdx=0;
-                for(int k=0;k<table.length;k++) {
-                    if(i==k){
-                        continue;
-                    }
-                    table_omit[jdx][kdx]=table[j][k];
-                    kdx+=1;
-                }
-                jdx+=1;
-            }
-            if(search(table_omit,0,kana_part,0,result,true)) { // マッチした
-                return result;
+                return originalPositions;
             }
         }
         return null;
@@ -392,28 +379,36 @@ public class NandokuEngine extends AbstEngine{
 
     @Override
     public ResultEngineParts check(String kanji_part_orig, String kana_part) throws Exception {
+        // アルファベットが入っている場合にはNGとする v2.0
+        // 漢字もカナもアルファベットで、かな側のアルファベットが短い場合にマッチしてしまうため。そもそも漢字の難読用なのでアルファベットが入っていたらNGとしても問題ない
+        if(Moji.isAlphabet(kanji_part_orig.replace("　","")) || Moji.isHiragana(kanji_part_orig.replace("　","")) || Moji.isKatakana(kanji_part_orig.replace("　",""))){
+            return new ResultEngineParts(ResultEngineParts.Type.NOT_FOUND, kanji_part_orig,kana_part,new ResultAttr(), this, null);
+        }
+
         String kanji_part = replace_itaiji(kanji_part_orig, idic);
 
         YomiList[][] table=initTable(kanji_part);
         ResultEngineParts res=null ;
+        ResultEngineParts last=null;
         List<KanjiIdxKana> result = search_loop(kanji_part, table,0,kana_part,0);
 
         if(result!=null){ // マッチした
             for(KanjiIdxKana kk :result){
                 String kanji=kanji_part.substring(kk.kanji_begin_idx,kk.kanji_end_idx);
                 String kana=kana_part.substring(kk.kana_begin_idx,kk.kana_end_idx);
-                ResultEngineParts result_engine=new ResultEngineParts(ResultEngineParts.Type.OK, kanji_part,kk.kanji_begin_idx,kk.kanji_end_idx,kanji,kana_part,kk.kana_begin_idx,kk.kana_end_idx,kana,kk.getYomi().getAttr(),this.getClass(),null);
+                ResultEngineParts result_engine=new ResultEngineParts(ResultEngineParts.Type.OK, kanji_part,kk.kanji_begin_idx,kk.kanji_end_idx,kanji,kana_part,kk.kana_begin_idx,kk.kana_end_idx,kana,kk.getYomi().getAttr(),this,null);
                 if(res==null){
                     res=result_engine;
                 }else{
-                    res.setNextResult(result_engine);
-                    result_engine.setPrevResult(res);
+                    last.setNextResult(result_engine);
+                    result_engine.setPrevResult(last);
                 }
+                last = result_engine;
             }
             return res;
 
         }else{
-            return new ResultEngineParts(ResultEngineParts.Type.NOT_FOUND, kanji_part_orig,kana_part,new ResultAttr(), this.getClass(), null);
+            return new ResultEngineParts(ResultEngineParts.Type.NOT_FOUND, kanji_part_orig,kana_part,new ResultAttr(), this, null);
         }
     }
 

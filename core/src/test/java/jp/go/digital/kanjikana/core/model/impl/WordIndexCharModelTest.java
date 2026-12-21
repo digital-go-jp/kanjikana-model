@@ -26,6 +26,7 @@ package jp.go.digital.kanjikana.core.model.impl;
 
 import jp.go.digital.kanjikana.core.model.ModelData;
 import jp.go.digital.kanjikana.core.model.ModelIF;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -33,13 +34,21 @@ import static org.hamcrest.Matchers.equalTo;
 
 
 public class WordIndexCharModelTest {
-    private ModelIF model;
-    {
+    private static ModelIF model;
+    @BeforeAll
+    public static void setUp() throws Exception {
         try {
             model = new IDictCharModel();
         }catch(Exception e){
             e.printStackTrace();
         }
+    }
+
+    @Test
+    public void matchesSyntheticKanaBesideDictionaryKanji() throws Exception {
+        assertThat(model.run(new ModelData("ヺ漢", "ヺカン")).isOk(), equalTo(true));
+        assertThat(model.run(new ModelData("漢ヺ", "カンヺ")).isOk(), equalTo(true));
+        assertThat(model.run(new ModelData("ヺ漢", "ヺキン")).isOk(), equalTo(false));
     }
 
     @Test

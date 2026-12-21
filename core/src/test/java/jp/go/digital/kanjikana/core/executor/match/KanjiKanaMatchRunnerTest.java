@@ -26,9 +26,17 @@ package jp.go.digital.kanjikana.core.executor.match;
 
 import jp.go.digital.kanjikana.core.executor.Params;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class KanjiKanaMatchRunnerTest {
     @Test
@@ -54,5 +62,43 @@ public class KanjiKanaMatchRunnerTest {
                 "",0,1,Params.Separator.CSV,lines );
         KanjiKanaMatchRunner ch = new KanjiKanaMatchRunner(params,lines, null,null,  KanjiKanaMatchRunner.Strategy.BASIC);
         ch.run();
+    }
+
+    @Test
+    public void test2() throws Exception{
+        List<String> lines = Arrays.asList("ＹＡＨＩＡ　ＳＡＡＤＥＬＤＩＮ　ＡＢＤＵＬＭＯＮＡＭ　ＳＡＹＥＤ　ＡＢＤＥＬＧＡＷＡＤ,ＳＡＡＤＥＬＤＩＮ　ＡＢＤＵＬＭＯＮＡＭ　ＳＡＹＥＤ　ＡＢＤＵＬＧＡＷＡＤ");
+        Params params = new Params(
+                "",0,1,Params.Separator.CSV,lines );
+        KanjiKanaMatchRunner ch = new KanjiKanaMatchRunner(params,lines, null,null,  KanjiKanaMatchRunner.Strategy.CLASSIFY_ENSEMBLE);
+        ch.run();
+    }
+
+    @Test
+    public void partitionsWithDistributedDictionary(@TempDir Path dir) throws Exception {
+        Path in = dir.resolve("in.csv");
+        Path out = dir.resolve("out.csv");
+        List<String> input = new ArrayList<>();
+        input.add("id,kanji,kana");
+        for (int i = 0; i < 5; i++) {
+            input.add(i + ",漢字,カンジ");
+        }
+        Files.write(in, input, StandardCharsets.UTF_8);
+
+        KanjiKanaMatchMain.main(new String[]{
+                "--infile", in.toString(), "--outfile", out.toString(),
+                "--kanji_idx", "1", "--kana_idx", "2", "--thread_num", "4"
+        });
+
+        List<String> rows = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            List<String> result = Files.readAllLines(dir.resolve("out.csv." + i), StandardCharsets.UTF_8);
+            assertEquals("id,kanji,kana,ok,status,notes,start_date,end_date", result.get(0));
+            rows.addAll(result.subList(1, result.size()));
+        }
+        assertEquals(5, rows.size());
+        for (int i = 0; i < rows.size(); i++) {
+            assertTrue(rows.get(i).startsWith(i + ",漢字,カンジ,"));
+        }
+        assertTrue(Files.notExists(dir.resolve("out.csv.3")));
     }
 }

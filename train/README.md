@@ -1,14 +1,48 @@
 # AIモデル訓練用スクリプト
 
-datasetのデータを用いて，漢字姓名（外国人の場合にはアルファベット姓名）とカナ姓名をTransformerで学習し，漢字姓名からカナ姓名，もしくは，カナ姓名から漢字姓名を推測する。
+[ドキュメント目次](../docs/README.md)
 
-漢字姓名からカナ姓名を推計するモデルの実行ほう方法は[training.ipynb](./training.ipynb)を，カナ姓名から漢字姓名を推計するモデルの実行方法は[training_r.ipynb](./training_r.ipynb)を参照のこと。
+## モデル
+### 生成型
+「漢字からカナを生成するモデル」と「カナから漢字を生成するモデル」の２つがある。詳細のアルゴリズムは [training_gen.md](training_gen.md)参照
+
+### 分類型
+漢字とカナのペアを与えて、一致するかどうかを予測する２値分類モデル。詳細のアルゴリズムは [training_bc.md](training_bc.md)参照
+
+# Quick Start
+
+## 漢字からカナを生成するモデル
+
+[dataset.ipynb](./dataset.ipynb)を実行し、学習用、開発用、検証用のデータを作成する。データを用いて，漢字姓名（外国人の場合にはアルファベット姓名）とカナ姓名をTransformerで学習し，漢字姓名からカナ姓名を生成する。
+
+漢字姓名からカナ姓名を推計するモデルの実行方法は[training.ipynb](./training.ipynb)を実行することで、PytorchモデルとJavaで読めるようにTorchScript形式のデータへの変換まで行っている。
+
+## カナから漢字を生成するモデル
+
+[dataset.ipynb](./dataset.ipynb)を実行し、学習用、開発用、検証用のデータを作成する。データを用いて，漢字姓名（外国人の場合にはアルファベット姓名）とカナ姓名をTransformerで学習し，カナ姓名から漢字姓名を生成する。
+
+カナ姓名から漢字姓名を生成するモデルの実行方法は[training_r.ipynb](./training_r.ipynb)を実行することで、PytorchモデルとJavaで読めるようにTorchScript形式のデータへの変換まで行っている。
+
+## 学習済みモデルのファインチューニング
+
+配布している学習済みの生成モデルを、追加データで再学習する手順は[finetuning.ipynb](./finetuning.ipynb)を参照。
 
 
+## 漢字とカナのペアを与えて、一致するかどうかを予測する２値分類モデル 
+漢字・アルファベットとカナのペアを与えて２値分類するモデルは、漢字とカナ、アルファベットとカナの２つのモデルを作成する 
+
+### 漢字とカナの２値分類
+[dataset_j.ipynb](./dataset_j.ipynb)を実行し、学習用、開発用、検証用のデータを作成する。[training_j.ipynb](./training_j.ipynb)を実行し、漢字姓名とカナ姓名のペアとその正誤をTransformerで学習し，漢字姓名とカナ姓名の一致を判定する。アルゴリズムの詳細は[training_j.md](./training_j.md)を参照。
+
+### アルファベットとカナの２値分類
+[dataset_e.ipynb](./dataset_e.ipynb)を実行し、学習用、開発用、検証用のデータを作成する。[training_e.ipynb](./training_e.ipynb)を実行し、アルファベット姓名とカナ姓名のペアとその正誤をTransformerで学習し，アルファベット姓名とカナ姓名の一致を判定する。アルゴリズムの詳細は[training_e.md](./training_e.md)を参照。
+
+
+---
+# スクリプト
 各スクリプトの詳細については下記の通りである。
-
-
-## 事前準備
+この節のコマンドは `train/` を作業ディレクトリとして実行する。
+## データセットスクリプト
 
 - [mergedic.py](./mergedic.py)
   JSON形式の２つの辞書ファイルをマージする。（同じ漢字とカナのペアがあったものはマージする）
@@ -48,28 +82,24 @@ datasetのデータを用いて，漢字姓名（外国人の場合にはアル�
   ひらがなとカタカナの一文字ずつのペアを作成する
 
   ```bash
-  python kana.py --outfile hirakata.txt --reverse
+  python kana.py --outfile hirakata.txt
   ```
 
   - \--outfile
   出力されるファイル名
-  - \--reverse
-   このオプションを指定した時、カタカナから漢字を学習するデータセットを作成する
 
 
-- [json2text.py](./json2text.py)
+- [json2txt.py](./json2txt.py)
   JSONで作成された辞書データを，CSV形式へ変換する
 
   ```bash
-  python json2text.py --jsonfile tankanji.json --outfile tankanji.txt --reverse
+  python json2txt.py --json tankanji.json --txt tankanji.txt
   ```
 
-  - \--jsonfile
+  - \--json
     入力するJSONファイル
-  - \--outfile
+  - \--txt
     出力するCSVファイル
-  - \--reverse
-   このオプションを指定した時、カタカナから漢字を学習するデータセットを作成する
 
 - [omit_testval.py](./omit_testval.py)
   開発，検証用に，訓練データに入っているものがあれば，削除する(インサンプルを阻止)
@@ -117,22 +147,16 @@ datasetのデータを用いて，漢字姓名（外国人の場合にはアル�
 
 
 - [format.py](./format.py)
-  ２つの漢字・アルファベットとカタカナの入ったファイルから，JSONL形式に変換する
+  漢字・アルファベットとカタカナの入ったファイルを、`translation.kanji` と `translation.kana` を持つJSONL形式に変換する。
 
   ```bash
-  python format.py --src train.src --tgt train.tgt --outfile train.jsonl --src_key kanji --tgt_key kana
+  python format.py --src train.src --tgt train.tgt --outfile train.jsonl
   ```
 
   - \--src
     入力側のデータファイル。１列のデータ。tgtと行が対応する。
   - \--tgt
     出力側のデータファイル，１列のデータ。srcと行が対応する。
-  - \--tgt_key
-    jsonlファイルのtgtの辞書のキー
-  - \--src_key
-    jsonlファイルのsrcの辞書のキー
-  - \--key
-    jsonlファイルのsrcとtgtで作成される辞書型のキー
   - \--outfile
     出力されるJSONLファイル
 
@@ -173,10 +197,10 @@ datasetのデータを用いて，漢字姓名（外国人の場合にはアル�
   - \--ffn_hid_dim
     FFNのDimension
 
-  - \--num_encoder_layer
+  - \--num_encoder_layers
     エンコードレイヤーの数
 
-  - \--num_decoder_layer
+  - \--num_decoder_layers
     デコードレイヤーの数
 
   - \--lr
@@ -277,11 +301,11 @@ datasetのデータを用いて，漢字姓名（外国人の場合にはアル�
 
 ## モデル変換用
 
-- [convert_scripted.py](./convert_scripted.py)
+- [conv_scripted.py](./conv_scripted.py)
   JavaのDjLライブラリで読み込めるように，TorchScriptへ変換する。
 
   ```bash
-  python convert_scripted.py  \
+  python conv_scripted.py  \
     --model_file=checkpoint_best.pt \
     --model_script=script.pt \
     --encoder=encoder.pt \

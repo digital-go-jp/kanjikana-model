@@ -56,12 +56,12 @@ import java.util.regex.Pattern;
  *     アルファベット側の区切り記号の消失を認める (standardの場合) <br/>
  */
 public final class Foreigner {
-    Logger logger = LogManager.getLogger(Foreigner.class);
+    private static final Logger logger = LogManager.getLogger(Foreigner.class);
     private final Romaji romaji = new Romaji();
     private ParamsForeigner params = null;
 
     // アルファベット正規表現でチェック
-    private static final Pattern ALPHA = Pattern.compile("^[ -A-Z_a-z‐―　ー－．０-９Ａ-Ｚ]+$");
+    private static final Pattern ALPHA = Pattern.compile("^[ -@A-Z_a-z‐―　ー－．０-９Ａ-Ｚ]+$");
 
     private final Api api;
 
@@ -115,7 +115,7 @@ public final class Foreigner {
         StringJoiner sj = new StringJoiner(" ");
         // 半角小文字に変換
         for (String s : list2) {
-            sj.add(DefaultFullHalf.INSTANCE.toHalfwidth(s).toLowerCase()); // 半角文字を全角文字へ変換
+            sj.add(DefaultFullHalf.INSTANCE.toHalfwidth(s).toLowerCase(java.util.Locale.ROOT)); // 半角文字を全角文字へ変換
         }
         String out = sj.toString();
 

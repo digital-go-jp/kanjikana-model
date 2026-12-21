@@ -183,12 +183,12 @@ public final class BeamSearch extends AbstSearch {
                 }
             }
             List<BeamSearchNode> sorted_cand_nodes = cand_nodes.stream().sorted(Comparator.comparingDouble(BeamSearchNode::eval)).collect(Collectors.toList());
-            best_nodes = sorted_cand_nodes.stream().limit(n_best).collect(Collectors.toList());
+            best_nodes = sorted_cand_nodes.stream().limit(beam_width).collect(Collectors.toList());
             if (!updated) {
                 break;
             }
         }
-        for (BeamSearchNode n : best_nodes) {
+        for (BeamSearchNode n : best_nodes.stream().limit(n_best).collect(Collectors.toList())) {
             double prob = n.logProb;
             List<Long> token = new ArrayList<>();
             while (true) {
@@ -205,6 +205,9 @@ public final class BeamSearch extends AbstSearch {
                 String nw = aimodels.getVocab_tgt().getIndex2Word().get(t.longValue());
                 if (nw.equals(AiModels.EOS) || nw.equals(AiModels.BOS)) {
                     continue;
+                }
+                if (sb.length() > 0) {
+                    sb.append(' ');
                 }
                 sb.append(nw);
             }
