@@ -59,7 +59,7 @@
 
 - [更新履歴](../CHANGES.md)
 - [ライセンス](../LICENSE)
-- [リリース手順の記録](guides/RELEASE.md) — 非公開版 `2.0` の実績。公開版の現行手順としては未検証。
+- [リリース手順](guides/RELEASE.md) — 公開版 `2.0o` の SBOM 生成と GitHub Release。
 - [Archive — 旧資料](Archive/INDEX.md)
 
 ## 本書の根拠と注意
