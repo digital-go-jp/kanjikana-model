@@ -5,9 +5,11 @@
 氏名の漢字（外国人はアルファベット）表記と、その読みであるカタカナ表記が一致しているかを判定するモデルのドキュメントです。
 対象は公開版 `2.0o` です。
 
+`guides/` は利用・運用、`specifications/` は仕様、`design/` は設計、`modules/` はモジュール別解説、`Archive/` は旧資料を収めています。初回手順は `QUICKSTART.md` に置いています。
+
 ## はじめて使う
 
-- [概要](OVERVIEW.md) — 何ができるか、提供形態、リポジトリの地図。
+- [概要](guides/OVERVIEW.md) — 何ができるか、提供形態、リポジトリの地図。
 - [クイックスタート](QUICKSTART.md) — 配布JARで最初の突合を試す。REST API・MCPサーバの起動。
 
 ## 実行・連携
@@ -15,18 +17,19 @@
 | 文書 | 内容 |
 |------|------|
 | [コア / CLI](../core/README.md) | Javaライブラリのビルド、突合・推計の引数と入出力 |
-| [Coreのベンチマーク](BENCHMARK.md) | 非公開データを使ったストラテジー別・表記別の精度集計 |
+| [Coreのベンチマーク](guides/BENCHMARK.md) | 非公開データを使ったストラテジー別・表記別の精度集計 |
 | [REST API](../api/README.md) | Dockerでの起動、HTTPリクエスト、ビルド・実行用Notebook |
 | [MCPサーバ](../mcp-server/README.md) | Streamable HTTP、提供ツール、クライアントの設定と実行（[開発メモ](../mcp-server/.github/copilot-instructions.md)） |
-| [外部仕様](EXTERNAL_SPEC.md) | 入力データ、コマンドライン、REST API、出力、エラーコード |
+| [外部仕様](specifications/EXTERNAL_SPEC.md) | 入力データ、コマンドライン、REST API、出力、エラーコード |
 
 ## 仕様・設計
 
 | 文書 | 内容 |
 |------|------|
-| [内部仕様](INTERNAL_SPEC.md) | アーキテクチャ、ストラテジ、モデル、エンジン、確率計算、辞書、設定、ビルド |
-| [モデル](MODEL.md) | 辞書、外国人、統計、AI（生成・2 値分類）、難読名、学習、評価 |
-| [エンジン仕様書](SPECIFICATION.md)、[図版集](kanjikana_diagrams.md) | コアライブラリの詳細仕様と図 |
+| [内部仕様](specifications/INTERNAL_SPEC.md) | アーキテクチャ、ストラテジ、モデル、エンジン、確率計算、辞書、設定、ビルド |
+| [モデル](design/MODEL.md) | 辞書、外国人、統計、AI（生成・2 値分類）、難読名、学習、評価 |
+| [エンジン仕様書](specifications/SPECIFICATION.md)、[図版集](design/kanjikana_diagrams.md) | コアライブラリの詳細仕様と図 |
+| [設計資料要約](design/DESIGN_DOCS.md) | 過去の設計資料の要約。非公開版の要件・運用を含む |
 
 ## 辞書・モデルを作る
 
@@ -56,6 +59,7 @@
 
 - [更新履歴](../CHANGES.md)
 - [ライセンス](../LICENSE)
+- [リリース手順の記録](guides/RELEASE.md) — 非公開版 `2.0` の実績。公開版の現行手順としては未検証。
 - [Archive — 旧資料](Archive/INDEX.md)
 
 ## 本書の根拠と注意

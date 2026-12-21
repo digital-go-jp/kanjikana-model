@@ -1,9 +1,9 @@
 # 漢字カナ突合・生成エンジン 仕様書
 
-[ドキュメント目次](README.md)
+[ドキュメント目次](../README.md)
 
 本書は `core` モジュール（パッケージ `jp.go.digital.kanjikana.core`）のクラス単位の仕様である。公開リポジトリ（版 `2.0o`）のソースコードと `core/kanjikana.properties` に基づいて記載する。
-全体の構成と確率計算の要点は [INTERNAL_SPEC.md](INTERNAL_SPEC.md)、モジュールの使い方は [modules/core.md](modules/core.md)、利用者から見える仕様は [EXTERNAL_SPEC.md](EXTERNAL_SPEC.md)、クラス図・シーケンス図は [kanjikana_diagrams.md](kanjikana_diagrams.md) を参照のこと。
+全体の構成と確率計算の要点は [INTERNAL_SPEC.md](INTERNAL_SPEC.md)、モジュールの使い方は [modules/core.md](../modules/core.md)、利用者から見える仕様は [EXTERNAL_SPEC.md](EXTERNAL_SPEC.md)、クラス図・シーケンス図は [kanjikana_diagrams.md](../design/kanjikana_diagrams.md) を参照のこと。
 
 ---
 
@@ -142,7 +142,7 @@ REST API（`api/`）と MCP サーバ（`mcp-server/`）は、簡易に `Strateg
 - `DictIF` は `containsKey`、`containsValueKey`、`getValue`、`getAttr`、`getMaxKeyLen`、`getMaxValLen`、`isNormalized` を定める。
 - `DictAsIs`・`DictItaijiDummy` は `DictIF` を直接実装し、その他は `AbstDict` を継承する。
 - `DictPool` は `DIC_POOL`（`dict_<版>.dat`）を逆シリアライズして辞書をメモリに保持する。`DictPoolMain` がこのファイルを作成する。
-- 辞書のファイル形式と作成手順は [INTERNAL_SPEC.md](INTERNAL_SPEC.md) と [modules/dict.md](modules/dict.md) を参照のこと。
+- 辞書のファイル形式と作成手順は [INTERNAL_SPEC.md](INTERNAL_SPEC.md) と [modules/dict.md](../modules/dict.md) を参照のこと。
 
 ---
 
@@ -332,13 +332,13 @@ eval = -logProb / ((5 + length) / 6)^alpha
 | `TIMEOUT_SECOND` | 1200 | 1 件あたりのタイムアウト（秒） |
 | `VERSION` | `${project.version}` | `Output.version` |
 
-キーの一覧は `Resources.PropKey` と [modules/core.md](modules/core.md) を参照のこと。
+キーの一覧は `Resources.PropKey` と [modules/core.md](../modules/core.md) を参照のこと。
 
 ---
 
 ## 16. バッチ起動例
 
-`$JAR` はコア JAR（`kanjikana_core-<版>-<ビルド日>-jar-with-dependencies.jar`）である。入手方法は [QUICKSTART.md](QUICKSTART.md) を参照のこと。
+`$JAR` はコア JAR（`kanjikana_core-<版>-<ビルド日>-jar-with-dependencies.jar`）である。入手方法は [QUICKSTART.md](../QUICKSTART.md) を参照のこと。
 
 ```bash
 # 突合
@@ -404,4 +404,4 @@ java -Xmx8192M -cp "$JAR" \
 
 ## 20. ライセンス
 
-MIT License（[LICENSE](../LICENSE)）である。ソースファイルには MIT License のヘッダー（Copyright デジタル庁）がある。
+MIT License（[LICENSE](../../LICENSE)）である。ソースファイルには MIT License のヘッダー（Copyright デジタル庁）がある。

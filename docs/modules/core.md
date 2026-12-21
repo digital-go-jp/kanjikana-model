@@ -4,7 +4,7 @@
 辞書（[dict.md](dict.md)）と AI モデル（[train.md](train.md)）を 1 つの JAR に入れ、コマンドラインのバッチ処理と、`api/`・`mcp-server/` から呼ぶライブラリの両方として使います。
 このほか、漢字からカナ、カナから漢字の候補生成（`executor/generate`）もできます。
 
-関連文書: [../INTERNAL_SPEC.md](../INTERNAL_SPEC.md)（内部仕様）、[../EXTERNAL_SPEC.md](../EXTERNAL_SPEC.md)（外部仕様）、[../MODEL.md](../MODEL.md)（モデル）、[../OVERVIEW.md](../OVERVIEW.md)、[../QUICKSTART.md](../QUICKSTART.md)、[core/README.md](../../core/README.md)（使い方）、[CHANGES.md](../../CHANGES.md)（更新履歴）。
+関連文書: [../INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md)（内部仕様）、[../EXTERNAL_SPEC.md](../specifications/EXTERNAL_SPEC.md)（外部仕様）、[../MODEL.md](../design/MODEL.md)（モデル）、[../OVERVIEW.md](../guides/OVERVIEW.md)、[../QUICKSTART.md](../QUICKSTART.md)、[core/README.md](../../core/README.md)（使い方）、[CHANGES.md](../../CHANGES.md)（更新履歴）。
 
 > この文書は、公開リポジトリ（版 `2.0o`）のソースコード・設定・ノートブックを読んで書きました。
 > 「**事実**」はコードやファイルから確認できる内容です。「**実測**」は Java 25 更新前のソースからビルドした JAR と小さな合成辞書で動かして確かめた内容です（2026-12-18、macOS、OpenJDK 21）。「**推測**」はコードだけでは確定できない解釈です。
@@ -152,7 +152,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 
 #### 応答コード（`Response`）
 
-`OK`、`E001`（漢字が空）、`E002`（カナが空）、`E010`（n_best の範囲外）、`E100`、`E101`（タイムアウト）、`E404`、`E500` です。詳細は [../EXTERNAL_SPEC.md](../EXTERNAL_SPEC.md) を参照してください。
+`OK`、`E001`（漢字が空）、`E002`（カナが空）、`E010`（n_best の範囲外）、`E100`、`E101`（タイムアウト）、`E404`、`E500` です。詳細は [../EXTERNAL_SPEC.md](../specifications/EXTERNAL_SPEC.md) を参照してください。
 
 ### 3.3 ストラテジー共通処理
 
@@ -232,7 +232,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 5. `OutputMaker` が `(int)(平均確率×100)` を `Probability.modifyProb` で `PROB_MIN`〜`PROB_MAX`（0〜90）に収め、status にします。
 
 辞書系モデルの部品確率は 0 か 1 なので、積も 0 か 1 になります。したがって、辞書系だけで決まる場合の確率は「全部品一致なら 1、そうでなければ 0」です（コードからの帰結）。
-詳しい式と背景は [../INTERNAL_SPEC.md](../INTERNAL_SPEC.md) を参照してください。
+詳しい式と背景は [../INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md) を参照してください。
 
 ### 3.8 その他の実行クラス
 
@@ -266,7 +266,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
   - `DictPoolMain` と `DictPool.load` は `resource_normalized_minfreq` をキーにします。旧形式の辞書プールは再生成してください。
 - AI モデル: [AbstAiEngine](../../core/src/main/java/jp/go/digital/kanjikana/core/engine/ai/AbstAiEngine.java)`.loadModelFromResource` は、JAR 内の `.pt` を `File.createTempFile` で一時ファイルへコピーします（`deleteOnExit`）。それを DJL の `Criteria` で CPU（PyTorch エンジン）に読み込みます。
   - 語彙（`vocab_*.txt`、`char2id_*.json`）とパラメタ（`params*.json`）は `getResourceAsStream` で読みます。
-  - DJL は初回実行時に PyTorch のネイティブライブラリを `~/.djl.ai` にダウンロードします（[../INTERNAL_SPEC.md](../INTERNAL_SPEC.md) 記載）。
+  - DJL は初回実行時に PyTorch のネイティブライブラリを `~/.djl.ai` にダウンロードします（[../INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md) 記載）。
 - 外国人名辞書: `engine.foreigner.aligner.Dp` が `FOREIGNER_DIC` を読みます。
 
 ### 4.2 キー一覧
@@ -370,7 +370,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 | 1 | **`--has_header` の扱い**。既定値は `true` です。ヘッダのない入力では `--has_header false` を付けないと 1 行目のデータが失われます | コード |
 | 2 | **`ONLY_AI` を CLI で選べない**。`KanjiKanaMatchRunner.Strategy` にはありますが、`KanjiKanaMatchMain` の `choices` にありません | コード |
 | 5 | `FileWriter` は行ごとにファイルを開閉し、コンストラクタで既存ファイルを削除します（同じ出力先に再実行すると上書きされます） | コード |
-| 6 | `E010` のメッセージは「max is not between 0 to 10」ですが、実際の許容範囲は 1〜10 です。AiGenerate の notes の `Probability` が 1 を超える場合があります | コード、[../INTERNAL_SPEC.md](../INTERNAL_SPEC.md) |
+| 6 | `E010` のメッセージは「max is not between 0 to 10」ですが、実際の許容範囲は 1〜10 です。AiGenerate の notes の `Probability` が 1 を超える場合があります | コード、[../INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md) |
 | 7 | `kanjikana.properties` は JAR に焼き込まれます。設定を変えるには再ビルドが必要です。読み込みに失敗しても fatal ログだけで処理を続け、その後の `getProperty` で失敗すると推測します | コード、推測 |
 | 8 | `PropKey` に `MDOEL_IAICHAR` という綴り誤りがあります（現在は未使用の重みキー） | コード |
 | 10 | [execute.ipynb](../../core/execute.ipynb) の引数説明は古く、存在しない `okfile`/`ngfile`/`logfile`、ストラテジー `ONLY_AI`/`AI`、`has_header` の既定値 `false`、存在しない `../version.txt` を記載しています。正しい引数は [core/README.md](../../core/README.md) を参照してください | コード |
@@ -380,6 +380,6 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 
 ## 9. 関連ドキュメント
 
-- 設計・仕様: [../INTERNAL_SPEC.md](../INTERNAL_SPEC.md)、[../EXTERNAL_SPEC.md](../EXTERNAL_SPEC.md)、[../MODEL.md](../MODEL.md)、[../OVERVIEW.md](../OVERVIEW.md)
+- 設計・仕様: [../INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md)、[../EXTERNAL_SPEC.md](../specifications/EXTERNAL_SPEC.md)、[../MODEL.md](../design/MODEL.md)、[../OVERVIEW.md](../guides/OVERVIEW.md)
 - 手順: [../QUICKSTART.md](../QUICKSTART.md)、[../README.md](../README.md)、[core/README.md](../../core/README.md)
 - 他モジュール: [dict.md](dict.md)（辞書）、[train.md](train.md)（AI モデルの学習）、[api.md](api.md)（REST API）、[mcp.md](mcp.md)（MCP サーバ）、[sample.md](sample.md)（推論サンプル）

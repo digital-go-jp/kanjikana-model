@@ -2,7 +2,7 @@
 
 [ドキュメント目次](README.md)
 
-最初に動かすための手順です。仕様の詳細は [EXTERNAL_SPEC.md](EXTERNAL_SPEC.md) を参照してください。
+最初に動かすための手順です。仕様の詳細は [EXTERNAL_SPEC.md](specifications/EXTERNAL_SPEC.md) を参照してください。
 
 目的に合う手順を選んでください。最も簡単なのは 1 です。
 
@@ -85,7 +85,7 @@ Streamable HTTP 形式の MCP サーバです。詳細は [mcp-server/README.md]
 
 辞書と学習済みモデルは Git に含まれません。手順の詳細は [core/README.md](../core/README.md#コンパイル) を参照してください。
 
-1. 辞書（`dict/data/data.2.0o/`）と学習済みモデル（`train/model/`）を用意します。作成方法は [INTERNAL_SPEC.md](INTERNAL_SPEC.md) と [MODEL.md](MODEL.md) を参照してください。
+1. 辞書（`dict/data/data.2.0o/`）と学習済みモデル（`train/model/`）を用意します。作成方法は [INTERNAL_SPEC.md](specifications/INTERNAL_SPEC.md) と [MODEL.md](design/MODEL.md) を参照してください。
 2. `core/` を作業ディレクトリとして [core/build.ipynb](../core/build.ipynb) を実行します。辞書・モデルを `core/src/main/resources/` 以下へコピーし、辞書をシリアライズ（`DictPoolMain`）したうえで、依存ライブラリ同梱 JAR を `core/lib/` に格納します。既存のリソースとビルド成果物は置き換えられます。
 3. リソースを配置済みの場合は、次のコマンドでも JAR を作成できます。成果物は `core/target/` に出力されます。
 

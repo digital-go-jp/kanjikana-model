@@ -1,8 +1,8 @@
 # 漢字カナ突合・生成エンジン 図版集
 
-[ドキュメント目次](README.md)
+[ドキュメント目次](../README.md)
 
-本書は `core` モジュールの主要クラスと処理の流れを Mermaid で図示したものである。公開リポジトリ（版 `2.0o`）のソースコードに基づく。各クラスの仕様は [SPECIFICATION.md](SPECIFICATION.md)、全体の構成は [INTERNAL_SPEC.md](INTERNAL_SPEC.md) を参照のこと。
+本書は `core` モジュールの主要クラスと処理の流れを Mermaid で図示したものである。公開リポジトリ（版 `2.0o`）のソースコードに基づく。各クラスの仕様は [SPECIFICATION.md](../specifications/SPECIFICATION.md)、全体の構成は [INTERNAL_SPEC.md](../specifications/INTERNAL_SPEC.md) を参照のこと。
 図は代表的なクラスとメソッドだけを示し、すべてを網羅するものではない。
 
 - 1〜8：クラス図
@@ -323,7 +323,7 @@ classDiagram
     AiClassify ..> ClassifyResult
 ```
 
-`BeamCache` / `GreedyCache` は定義されているが、現在の `BeamSearch` / `GreedySearch` では使われていない（[SPECIFICATION.md](SPECIFICATION.md) の 17 章）。
+`BeamCache` / `GreedyCache` は定義されているが、現在の `BeamSearch` / `GreedySearch` では使われていない（[SPECIFICATION.md](../specifications/SPECIFICATION.md) の 17 章）。
 
 ---
 
