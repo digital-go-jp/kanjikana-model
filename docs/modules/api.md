@@ -97,7 +97,7 @@ JSON の形は core の `Output` クラス（`response`、`result`、`version`�
 | フィールド | 内容 |
 |------------|------|
 | `response` | `OK` またはエラーコード（`E001` など） |
-| `result.status`（判定系） | 0〜90 の整数です（core の `PROB_MAX=0.9` による上限）。50 未満は不一致を表します（`StatusMatch.THRESHOLD = 50`）。`/simple` は辞書だけで判定するため `90`（一致）または `0`（不一致）になります。 |
+| `result.status`（判定系） | 0〜90 の整数です（core の `PROB_MAX=0.9` による上限）。50 未満は不一致を表します（`StatusMatch.THRESHOLD = 50`）。`/simple` は簡易モデルで判定し、`90`（一致）または `0`（不一致）になります。 |
 | `result.notes` | `debug` 指定時のみ含まれます。 |
 | `result.status`（生成系） | `"OK"` または `"NG"`（`StatusGen`）。候補がなければ `NG` です。 |
 | `result.kana` / `result.kanji`（生成系） | 候補文字列の配列 |

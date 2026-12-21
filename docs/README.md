@@ -56,7 +56,7 @@
 
 - [更新履歴](../CHANGES.md)
 - [ライセンス](../LICENSE)
-- [Archive — 旧資料](../Archive/README.md)
+- [Archive — 旧資料](Archive/INDEX.md)
 
 ## 本書の根拠と注意
 
