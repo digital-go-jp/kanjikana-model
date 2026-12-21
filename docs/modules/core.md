@@ -7,7 +7,7 @@
 関連文書: [../INTERNAL_SPEC.md](../INTERNAL_SPEC.md)（内部仕様）、[../EXTERNAL_SPEC.md](../EXTERNAL_SPEC.md)（外部仕様）、[../MODEL.md](../MODEL.md)（モデル）、[../OVERVIEW.md](../OVERVIEW.md)、[../QUICKSTART.md](../QUICKSTART.md)、[core/README.md](../../core/README.md)（使い方）、[CHANGES.md](../../CHANGES.md)（更新履歴）。
 
 > この文書は、公開リポジトリ（版 `2.0o`）のソースコード・設定・ノートブックを読んで書きました。
-> 「**事実**」はコードやファイルから確認できる内容です。「**実測**」はソースからビルドした JAR と小さな合成辞書で動かして確かめた内容です（2026-12-18、macOS、OpenJDK 21）。「**推測**」はコードだけでは確定できない解釈です。
+> 「**事実**」はコードやファイルから確認できる内容です。「**実測**」は Java 25 更新前のソースからビルドした JAR と小さな合成辞書で動かして確かめた内容です（2026-12-18、macOS、OpenJDK 21）。「**推測**」はコードだけでは確定できない解釈です。
 > 配布 JAR から取り出した辞書・学習済みモデルを使うソースの全件テストも実施しましたが、期待値との不一致が残っています（[6 章](#6-テスト)）。配布 JAR 自体の実行とノートブックの実行は**未検証**です。
 
 ---
@@ -36,7 +36,7 @@
 | [pom_lib.xml](../../core/pom_lib.xml) | 古いライブラリ用 pom（artifact `kanjikana_core_lib` 0.1） | 依存の版が古い（log4j 2.23.1 など） |
 | [src/main/java/](../../core/src/main/java/jp/go/digital/kanjikana/core/) | Java ソース（172 ファイル、約 1.6 万行） | [3 章](#3-java-パッケージ構成) |
 | `src/main/resources/` | `foreigner/ja_en.dic` のみコミット済み。`ai/`、`ai_r/`、`dict/` は空ディレクトリ | 辞書・AI モデル・`kanjikana.properties`・`dict_<版>.dat` はビルド時に置く（`.gitignore` 対象） |
-| [src/test/java/](../../core/src/test/java/jp/go/digital/kanjikana/core/) | JUnit 5 のテスト（既存 55 ファイルと `nodata` テスト） | [6 章](#6-テスト) |
+| [src/test/java/](../../core/src/test/java/jp/go/digital/kanjikana/core/) | JUnit 5 のテスト（`nodata` テストを含む） | [6 章](#6-テスト) |
 | `lib/`、`target/`、`*.txt`（`input.txt` 以外）、`*.jar` | ビルドした JAR、出力ファイルなど | `.gitignore` 対象 |
 
 ---
@@ -335,7 +335,7 @@ java -Xmx8192M -classpath lib/kanjikana_core-2.0o-20260929-jar-with-dependencies
 
 ## 6. テスト
 
-- `src/test/java/jp/go/digital/kanjikana/core/` 以下に JUnit 5 のテストが 55 ファイルあります。
+- `src/test/java/jp/go/digital/kanjikana/core/` 以下に JUnit 5 のテストがあります。
   - `utils`（`MojiTest`）、`engine`（`ResourcesTest`、各 `*EngineTest`、`ai`、`dict`）
   - `model.impl` の各モデル
   - `executor`（`OutputMakerTest`、`etc`、`generate`、`match`）

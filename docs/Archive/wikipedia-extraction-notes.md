@@ -1,6 +1,6 @@
 # Wikipediaの氏名抽出メモ
 
-旧資料である。現行の処理手順は[辞書作成ガイド](../dict/README.md#wikipedia)、他の旧資料は[Archiveの目次](./README.md)を参照。
+旧資料である。現行の処理手順は[辞書作成ガイド](../../dict/README.md#wikipedia)、他の旧資料は[Archiveの目次](./INDEX.md)を参照。
 
 Wikipediaからデータを抜き出す
 

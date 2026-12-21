@@ -116,7 +116,7 @@
 ## Wikipedia
 
   wikipediaからは，概要部分を抜き出して，文頭に　「漢字（読み）・・」　と記載されている場合に，漢字と読み仮名のペアを抜き出す。多少間違えている可能性があるので注意が必要。
-  実行順と引数は[辞書作成Notebook](./dictionary.ipynb)を参照。初期の抽出メモは[Archive](../Archive/wikipedia-extraction-notes.md)に保存している。
+  実行順と引数は[辞書作成Notebook](./dictionary.ipynb)を参照。初期の抽出メモは[Archive](../docs/Archive/wikipedia-extraction-notes.md)に保存している。
 
 - [extract_wiki.py](oss/wikipedia/extract_wiki.py)
   Wikipediaのダンプファイルから，概要部分を抜き出す。
